@@ -1,0 +1,33 @@
+{
+  "name": "CrunchCoLateSalesOrders",
+  "label": "Late Store Orders Not Delivered Yet",
+  "description": "Store orders more than 24 hours past their committed delivery date that are not delivered yet",
+  "type": "DeepSee",
+  "baseObject": "SalesOrder",
+  "status": "Active",
+  "watchingThreshold": 0,
+  "warningThreshold": 20,
+  "issueKpi": false,
+  "deepseeKpiSpec": {
+    "namespace": "SC",
+    "cube": "CrunchCoSalesOrders",
+    "kpiMeasure": "%COUNT",
+    "valueType": "raw",
+    "kpiConditions": [
+      "[deliveryVsCommitted].[H1].[status].&[Late]",
+      "[delivered].[H1].[flag].&[No]"
+    ],
+    "kpiDimensions": [
+      {
+        "name": "store",
+        "label": "Store",
+        "cubeDimension": "[customer].[H1].[name]"
+      },
+      {
+        "name": "status",
+        "label": "Order Status",
+        "cubeDimension": "[orderStatus].[H1].[status]"
+      }
+    ]
+  }
+}

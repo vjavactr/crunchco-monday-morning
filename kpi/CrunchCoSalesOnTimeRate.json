@@ -1,0 +1,35 @@
+{
+  "name": "CrunchCoSalesOnTimeRate",
+  "label": "Store Orders Delivered On Time",
+  "description": "Share of due store orders delivered within 24 hours of the committed delivery date",
+  "type": "DeepSee",
+  "baseObject": "SalesOrder",
+  "status": "Active",
+  "watchingThreshold": 85,
+  "warningThreshold": 75,
+  "issueKpi": false,
+  "deepseeKpiSpec": {
+    "namespace": "SC",
+    "cube": "CrunchCoSalesOrders",
+    "kpiMeasure": "%COUNT",
+    "valueType": "percentage",
+    "kpiConditions": [
+      "[deliveryVsCommitted].[H1].[status].&[OnTime]"
+    ],
+    "baseConditions": [
+      "[evaluated].[H1].[flag].&[Yes]"
+    ],
+    "kpiDimensions": [
+      {
+        "name": "store",
+        "label": "Store",
+        "cubeDimension": "[customer].[H1].[name]"
+      },
+      {
+        "name": "month",
+        "label": "Committed Delivery Month",
+        "cubeDimension": "[committedDate].[H1].[Month]"
+      }
+    ]
+  }
+}

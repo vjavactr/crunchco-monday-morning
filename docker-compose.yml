@@ -1,0 +1,51 @@
+# CrunchCo Monday Morning - runtime stack
+# Based on https://github.com/intersystems-community/sco-community-setup-example (MIT)
+#   sco        : Supply Chain Orchestrator Community Edition (namespace SC)
+#   webgateway : IRIS Web Gateway, exposes the Management Portal and REST APIs on http://localhost:52773
+#   weather-mock : imitation of the Open-Meteo forecast API (storm and dry scenarios) for the demo
+services:
+  sco:
+    image: containers.intersystems.com/intersystems/supplychainorchestrator-community:2026.1-1.7.3
+    hostname: "sco"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - 1972:1972
+    volumes:
+      # Durable %SYS (instance data survives container re-creation)
+      - ./external:/external
+      # Application sources and data, read by scripts/install.script
+      - ./src:/opt/crunchco/src:ro
+      - ./tests:/opt/crunchco/tests:ro
+      - ./dataset:/opt/crunchco/dataset:ro
+      - ./dataset-crunchco:/opt/crunchco/dataset-crunchco:ro
+      - ./kpi:/opt/crunchco/kpi:ro
+      - ./module.xml:/opt/crunchco/module.xml:ro
+      - ./scripts:/opt/crunchco/scripts:ro
+      - ./web:/opt/crunchco/web:ro
+    environment:
+      - ISC_DATA_DIRECTORY=/external/dur
+
+  webgateway:
+    image: containers.intersystems.com/intersystems/webgateway:2026.1
+    init: true
+    container_name: webgateway
+    hostname: webgateway
+    ports:
+      - 52773:80
+    environment:
+      - ISC_DATA_DIRECTORY=/webgateway-shared/durable
+      - ISC_CSP_CONF_FILE=/webgateway-shared/CSP.conf
+      - ISC_CSP_INI_FILE=/webgateway-shared/CSP.ini
+    volumes:
+      - type: bind
+        source: ./webgateway
+        target: /webgateway-shared
+
+  weather-mock:
+    image: nginx:1.27-alpine
+    hostname: weather-mock
+    volumes:
+      - ./weather-mock/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./weather-mock/storm.json:/usr/share/nginx/html/storm.json:ro
+      - ./weather-mock/dry.json:/usr/share/nginx/html/dry.json:ro

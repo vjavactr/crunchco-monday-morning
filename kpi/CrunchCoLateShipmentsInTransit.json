@@ -1,0 +1,25 @@
+{
+  "name": "CrunchCoLateShipmentsInTransit",
+  "label": "Late Supply Shipments Still In Transit",
+  "description": "Supply shipments past their committed arrival time by more than 24 hours that have not arrived yet",
+  "type": "DeepSee",
+  "baseObject": "SupplyShipment",
+  "status": "Active",
+  "watchingThreshold": 0,
+  "warningThreshold": 10,
+  "issueKpi": true,
+  "defaultIssueSeverity": 2,
+  "deepseeKpiSpec": {
+    "namespace": "SC",
+    "cube": "CrunchCoSupplierDelivery",
+    "kpiMeasure": "%COUNT",
+    "valueType": "raw",
+    "kpiConditions": [
+      "[deliveryVsCommitted].[H1].[status].&[Late]",
+      "[arrived].[H1].[flag].&[No]"
+    ],
+    "kpiDimensions": [
+      { "name": "supplier", "label": "Supplier", "cubeDimension": "[supplier].[H1].[name]" }
+    ]
+  }
+}

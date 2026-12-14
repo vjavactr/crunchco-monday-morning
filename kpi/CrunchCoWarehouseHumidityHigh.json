@@ -1,0 +1,28 @@
+{
+  "name": "CrunchCoWarehouseHumidityHigh",
+  "label": "Humid Hours Forecast In The Most Exposed Zone, Next 48 Hours",
+  "description": "Forecast hours at or above 65 percent in the most exposed zone holding humidity sensitive lots, from the zone sensor models",
+  "type": "DeepSee",
+  "baseObject": "Location",
+  "status": "Active",
+  "watchingThreshold": 0,
+  "warningThreshold": 5,
+  "issueKpi": false,
+  "deepseeKpiSpec": {
+    "namespace": "SC",
+    "cube": "CrunchCoHumidity",
+    "kpiMeasure": "%COUNT",
+    "valueType": "raw",
+    "kpiConditions": [
+      "[forecastWindow].[H1].[window].&[Next48h]",
+      "[humidityBand].[H1].[band].&[Humid]"
+    ],
+    "kpiDimensions": [
+      {
+        "name": "location",
+        "label": "Location",
+        "cubeDimension": "[location].[H1].[id]"
+      }
+    ]
+  }
+}

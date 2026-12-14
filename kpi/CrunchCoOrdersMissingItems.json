@@ -1,0 +1,27 @@
+{
+  "name": "CrunchCoOrdersMissingItems",
+  "label": "Store Orders Shipped With A Missing Item",
+  "description": "Store orders with at least one shipment line shipped with quantity 0",
+  "type": "DeepSee",
+  "baseObject": "SalesOrder",
+  "status": "Active",
+  "watchingThreshold": 0,
+  "warningThreshold": 100,
+  "issueKpi": false,
+  "deepseeKpiSpec": {
+    "namespace": "SC",
+    "cube": "CrunchCoSalesOrders",
+    "kpiMeasure": "%COUNT",
+    "valueType": "raw",
+    "kpiConditions": [
+      "[missingItems].[H1].[flag].&[MissingItem]"
+    ],
+    "kpiDimensions": [
+      {
+        "name": "store",
+        "label": "Store",
+        "cubeDimension": "[customer].[H1].[name]"
+      }
+    ]
+  }
+}

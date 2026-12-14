@@ -1,0 +1,34 @@
+{
+  "name": "CrunchCoExpiredStock",
+  "label": "Expired Lots Still In Stock",
+  "description": "Lots past their expiration date that are still in the warehouse and must be removed",
+  "type": "DeepSee",
+  "baseObject": "ProductInventory",
+  "status": "Active",
+  "watchingThreshold": 0,
+  "warningThreshold": 5,
+  "issueKpi": true,
+  "defaultIssueSeverity": 3,
+  "deepseeKpiSpec": {
+    "namespace": "SC",
+    "cube": "CrunchCoInventoryExpiry",
+    "kpiMeasure": "%COUNT",
+    "valueType": "raw",
+    "kpiConditions": [
+      "[expiryStatus].[H1].[status].&[Expired]",
+      "[inStock].[H1].[flag].&[Yes]"
+    ],
+    "kpiDimensions": [
+      {
+        "name": "category",
+        "label": "Product Category",
+        "cubeDimension": "[product].[H1].[category]"
+      },
+      {
+        "name": "product",
+        "label": "Product",
+        "cubeDimension": "[product].[H1].[name]"
+      }
+    ]
+  }
+}

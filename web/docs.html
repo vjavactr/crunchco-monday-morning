@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
+  <title>REST API documentation - CrunchCo</title>
+  <link rel="stylesheet" href="assets/swagger-ui/swagger-ui.css?v=5.36.0">
+  <link rel="stylesheet" href="assets/docs.css?v=1">
+</head>
+<body>
+  <header class="docs-bar">
+    <div>
+      <h1>REST API documentation</h1>
+      <p class="docs-sub">Every REST application of this namespace, documented from its dispatch class when the page
+        loads: ours and SCO&rsquo;s own. Pick one in the list, open a route, choose <b>Try it out</b>: the call
+        uses your SCO user.</p>
+    </div>
+    <nav class="docs-tools" aria-label="Page tools">
+      <a href="index.html">Monday Morning</a>
+      <button type="button" id="signout">Sign out</button>
+    </nav>
+  </header>
+  <p class="docs-error" id="error" role="alert" hidden></p>
+  <main id="swagger" aria-live="polite"></main>
+
+  <div class="signin" id="signin" hidden>
+    <form class="signin-card" id="signin-form">
+      <h2 class="signin-title">Sign in to Supply Chain Orchestrator</h2>
+      <p class="muted">Use your SCO user. The demo instance uses superuser / SYS.</p>
+      <label>User <input name="user" autocomplete="username" required value="superuser"></label>
+      <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+      <p class="docs-error" id="signin-error" hidden></p>
+      <button type="submit">Sign in</button>
+    </form>
+  </div>
+  <script src="assets/swagger-ui/swagger-ui-bundle.js?v=5.36.0" charset="utf-8"></script>
+  <script src="assets/swagger-ui/swagger-ui-standalone-preset.js?v=5.36.0" charset="utf-8"></script>
+  <script src="assets/docs.js?v=1" charset="utf-8"></script>
+</body>
+</html>

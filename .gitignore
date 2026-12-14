@@ -1,0 +1,19 @@
+# IRIS durable %SYS and Web Gateway runtime data
+external/
+webgateway/durable/
+
+# Editors / OS
+.DS_Store
+Thumbs.db
+*.swp
+
+# Local overrides
+.env
+
+# SCO Workbench, cloned by scripts/install-workbench.sh
+sco-workbench/
+
+# Contest dataset, downloaded by scripts/fetch-dataset.sh
+dataset/*.csv
+dataset/*.part
+notes/

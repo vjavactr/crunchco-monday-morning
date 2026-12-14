@@ -1,0 +1,361 @@
+# ![CrunchCo Monday Morning: the warehouse manager's first screen, today's actions, built on InterSystems Supply Chain Orchestrator](docs/images/banner.jpg)
+
+**TL;DR** - The screen Sam, CrunchCo's warehouse manager, opens on a Monday morning in December.
+Built on InterSystems Supply Chain Orchestrator Community Edition 2026.1-1.7.3, it starts with
+today's actions (damp air coming, expired lots to remove, components to reorder, store orders that
+cannot be packed on time, suppliers to chase),
+then shows the SCO Business KPIs behind them: supplier on-time rate, late shipments, store orders
+on time, stock expiring within 3 weeks, humidity. It ingests the warehouse weather over HTTP through
+Interoperability (Open-Meteo, or a bundled container that imitates it for the demo) and raises SCO issues, gives the packing team the next lot to use (FEFO
+REST API), and ships a ready-made SCO Workbench dashboard. Install: `bash scripts/install.sh`, then
+open `http://localhost:52773/crunchco/index.html` (user `superuser`, password `SYS`).
+
+> **Status: work in progress.** See [docs/ROADMAP.md](docs/ROADMAP.md).
+
+![Monday Morning page](docs/screenshots/monday-morning-light.png)
+
+## What Sam gets
+
+| Problem | What the app does | SCO features |
+|---|---|---|
+| One screen | **Monday Morning page**: today's actions first, then 8 key figures with their status, then one section per topic with a chart and the list to act on; light and dark themes, a table view for every chart. Plus a 14-tile **SCO Workbench dashboard** over the same KPIs and the SCO issues | Business KPI, Analytics Cube, Issue Management, Dashboard |
+| Late suppliers | On-time delivery rate per supplier and per month; one SCO issue per late shipment still in transit; the list of late shipments and unshipped order lines with the baskets they feed and the shippable stock left | Analytics Cube, Business KPI, Issue Management, IRIS REST API |
+| Expiring stock | `GET /api/crunchco/v1/lots/next-expiring?item=...` returns the in-stock lot that expires next, skipping expired lots and lots expiring within 21 days; KPIs for stock expiring soon and expired lots still on the shelves (one SCO issue per lot) | SCO inventory data, IRIS REST API, Business KPI, Issue Management |
+| Packing plan | Every open store order is planned against stock, the supply on its way (arrival dates corrected by each supplier's average delay) and the bills of materials: the orders that cannot be packed on their ship date and the component that blocks them (one SCO issue per order); the demand plan is projected week by week to tell which components run short, how many to reorder, from which supplier and by when | Analytics Cube, Business KPI, Issue Management, SCO supply chain data |
+| Humidity | Hourly weather and 48 h forecast for the warehouse (Open-Meteo, or the storm and dry scenarios of a weather mock container), turned into a forecast for each warehouse zone by models learnt from the zone sensors with Embedded Python (our own dataset: zones, lot locations, three weeks of sensor readings); the alert names the zone and its lots; KPIs for that humidity now and the humid hours ahead; a HIGH risk raises one SCO issue, closed automatically when the air is dry again; the exposed cookie and candy lots and what to do | Data Integration, Analytics Cube, Business KPI, Issue Management |
+| Store orders | Late store orders not delivered yet, store orders on time, orders shipped with a missing item, revenue by basket | Analytics Cube, Business KPI |
+
+All date rules use an **as-of date** (default `2026-12-11`, the dataset snapshot), so the numbers
+are the ones Sam would see on that day, whatever the real date is.
+
+## Prerequisites
+
+| Platform | What you need |
+|---|---|
+| Linux (x86-64) | Docker Engine with Docker Compose v2, usable by your user. If your user needs `sudo` for docker, run the scripts with `sudo bash scripts/install.sh`. git, bash, curl. |
+| macOS | Docker Desktop, git, curl (bash comes with macOS). |
+| Windows | Docker Desktop (WSL 2 backend) and Git for Windows; run the scripts in **Git Bash**. If Git Bash does not find `docker`, add Docker's `resources\bin` folder to your PATH. |
+
+All platforms: about 8 GB of free disk space (the SCO image is 5.7 GB), 4 GB of memory for Docker,
+free ports 52773 and 1972 (and 3000 for the optional Workbench), and Internet access during the
+installation (container images, contest dataset). The application itself then runs offline.
+
+No other `sudo` step: on Linux the installer gives the durable data folder `./external` to the
+IRIS user (uid 51773) through the SCO image itself.
+
+## Installation
+
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/vjavactr/crunchco-monday-morning.git
+   cd crunchco-monday-morning
+   ```
+2. Run the installer:
+   ```bash
+   bash scripts/install.sh
+   ```
+   It downloads the contest dataset from the
+   [sc-developer-contest-setup](https://github.com/isc-chlangle/sc-developer-contest-setup)
+   repository (pinned commit, files checked against `dataset/SHA256SUMS`), starts SCO, the Web
+   Gateway and the weather mock, waits until SCO answers, compiles the `CrunchCo` classes, loads the
+   dataset into the SCO data model (with the CSV to SC_Data column mapping), plans the store orders,
+   loads our warehouse dataset and fits the zone models (Embedded Python), builds the cubes,
+   deploys the Business KPIs, creates the web applications and adds the humidity pipeline to the SCO
+   production. The first start of SCO takes a few minutes. The script can be re-run safely and stops
+   with a message if a step fails.
+3. Open the Monday Morning page: `http://localhost:52773/crunchco/index.html` and sign in with
+   user `superuser`, password `SYS`.
+4. Optional, the SCO Workbench with the CrunchCo dashboard (the first build takes a few minutes):
+   ```bash
+   bash scripts/install-workbench.sh
+   ```
+   Then open `http://localhost:3000` and choose **Dashboard** in the menu.
+
+Default credentials: user `superuser`, password `SYS`, namespace `SC`. Override them with the
+`SCO_USER`, `SCO_PASSWORD` and `SCO_NS` environment variables.
+
+### Install with IPM
+
+The application is also an IPM package ([module.xml](module.xml)): IPM compiles the `CrunchCo`
+classes, copies the files the installer needs (KPI definitions, the page, our warehouse dataset,
+the column map and the checksums of the contest dataset) to `<IRIS manager directory>/crunchco/app/`,
+then runs `CrunchCo.Setup.Installer.Run`, which does everything else from IRIS: it downloads the
+contest dataset from its repository, deploys the KPIs through SCO's KPI classes, and so on. The
+package contains no file of the contest dataset.
+
+The SCO image does not include IPM. After `bash scripts/install.sh`:
+
+```bash
+bash scripts/install-ipm.sh
+```
+
+It downloads IPM 0.10.11 from its [GitHub releases](https://github.com/intersystems/ipm/releases)
+(checked against its SHA-256), installs it in `%SYS`, enables it in every namespace with the
+community registry (`zpm "enable -community"`), then installs this repository with
+`zpm "load /opt/crunchco -v"` in the `SC` namespace.
+
+From the community registry, once IPM is installed as above, in an SCO terminal
+(`docker compose exec -it sco iris session IRIS -U SC`):
+
+```objectscript
+zpm "install crunchco-monday-morning"
+```
+
+To check the installation:
+
+- `zpm "list"` shows `crunchco-monday-morning 1.0.0` next to SCO's own modules;
+- the install log ends with `== Done` and `Activate SUCCESS`;
+- `curl -u superuser:SYS http://localhost:52773/api/crunchco/v1/health` answers `{"status":"ok",...}`;
+- after `zpm "load /opt/crunchco"`, `zpm "crunchco-monday-morning test"` runs the unit tests
+  (the published package does not contain the tests).
+
+Outside this docker-compose (no weather mock), the humidity pipeline uses the live Open-Meteo
+weather.
+
+> **IPM on the SCO image:** install IPM in `%SYS`, as the script does. The image keeps the data of
+> the IPM that installed SCO (0.10.7, in `%SYS` and `SC`) but not its code. IPM loaded in the `SC`
+> namespace only fails with `ERROR #5770: Object open failed because 'Name' key value of 'zpm' was
+> not found`, and no package registry is configured until `zpm "enable -community"`.
+
+## Using it
+
+### Monday Morning page
+
+`http://localhost:52773/crunchco/index.html`, read top to bottom:
+
+1. **Today**: the actions, most urgent first, each with its status and a link to its section.
+2. **Key figures**: 8 SCO Business KPIs with their status (On track, Watch, Act now) from the KPI
+   thresholds, and the number of open SCO issues behind them.
+3. **Humidity**, **Stock**, **Suppliers**, **Store orders**: a chart (with a table view) and the
+   list to act on: exposed lots, expired lots, late supply, late store orders.
+
+The page is static (`web/`); it signs in to the CrunchCo API with the SCO user and gets everything
+in one call, `GET /api/crunchco/v1/briefing`. The KPI values come from SCO's own KPI REST API.
+
+### Packing plan
+
+```bash
+curl -u superuser:SYS "http://localhost:52773/api/crunchco/v1/planning"
+curl -u superuser:SYS "http://localhost:52773/api/crunchco/v1/planning?refresh=1"   # plan again
+```
+
+`CrunchCo.Planning.Service` plans the open store orders (and the unshipped lines of partly shipped
+ones) in order of committed ship date. For each order it finds the earliest day when every
+component of its baskets is available, using stock first (oldest good stock first, with more than
+21 days of shelf life left on that day) and then the supply on its way. Expected arrival: estimated
+arrival or requested delivery date, plus the supplier's average delay measured on its past
+deliveries. Orders that cannot be packed on their ship date feed the `CrunchCoOrdersAtRisk` KPI,
+and SCO raises one issue per order.
+
+The same supply is then projected week by week against the demand plan (baskets x bills of
+materials) until the end of January: for each component that runs short, the page gives the week it
+runs out, the quantity to order (the peak unserved demand), the supplier with the best on-time rate
+among those that delivered it, and the date to order by (that week minus the supplier's lead time).
+
+![Packing plan](docs/screenshots/packing-plan.png)
+
+### SCO Workbench dashboard
+
+`bash scripts/install-workbench.sh` builds the [SCO Workbench](https://github.com/intersystems-community/sco-workbench)
+(release 1.1.0) and loads [dashboard/workbench-layout.json](dashboard/workbench-layout.json): 12 KPI
+tiles and the SCO issue list. A click on a KPI tile shows its thresholds and opens its issues.
+
+![SCO Workbench dashboard](docs/screenshots/workbench-dashboard.png)
+
+### Next lot to pack (FEFO)
+
+```bash
+curl -u superuser:SYS "http://localhost:52773/api/crunchco/v1/lots/next-expiring?item=PART003"
+```
+
+Optional parameters: `location` (default `LOC-WARE-001`), `asOf` (`YYYY-MM-DD`), `minDays` (default 21).
+The answer contains the lot, its available quantity and expiry, and how many lots were skipped
+(expired, too soon to ship, out of stock). HTTP 404 means there is no shippable lot.
+
+### REST API documentation (community idea DPI-I-767)
+
+`http://localhost:52773/crunchco/docs.html`, or **API docs** at the top of the Monday Morning page:
+interactive documentation of every REST application of the `SC` namespace, ours and the six APIs
+of SCO itself, built from their dispatch classes when the page loads. It implements the
+Community Opportunity idea
+[DPI-I-767 Automatically Expose Interactive API Documentation](https://ideas.intersystems.com/ideas/DPI-I-767).
+
+![REST API documentation](docs/screenshots/api-docs.png)
+
+- `GET /api/docs/apps` lists the web applications of the namespace that have a dispatch class.
+- `GET /api/docs/openapi.json?app=/api/crunchco` builds the OpenAPI document of one of them each
+  time it is asked: nothing to write, generate or deploy, and the documentation follows the class
+  as it changes.
+  - Spec-first applications (SCO's APIs: a `.spec` class with an OpenAPI XData block): their own
+    specification, with its base path set to the web application.
+  - Code-first applications (a `%CSP.REST` subclass, like ours): an OpenAPI 3.0 document built from
+    the UrlMap (routes, maps to other classes, `:name` path parameters typed from the method
+    arguments), the method comments, and the query parameters and HTTP status codes found in each
+    method's code. Optional `@query name [required] description` and `@response 404 description`
+    lines in a method comment add what the code cannot tell.
+- The page shows them with Swagger UI 5.36.0, bundled (it works offline and never calls the online
+  validator). **Try it out** sends the call with the SCO user of the sign-in page.
+
+![Trying the next-lot API from its documentation](docs/screenshots/api-docs-try-it.png)
+
+How it helps Sam: the packing stations and the store systems call the CrunchCo API. Their
+developers find the next-lot API documented, with its parameters and answers, and try it with a
+product id, without reading code or waiting for Sam's team. Sam's IT can explore SCO's own data API
+(orders, shipments, inventory) with the same login to connect another tool.
+
+The two classes, [CrunchCo.REST.OpenAPI](src/CrunchCo/REST/OpenAPI.cls) (the documents) and
+[CrunchCo.REST.Docs](src/CrunchCo/REST/Docs.cls) (the `/api/docs` web application), do not depend
+on the rest of the application: with [web/docs.html](web/docs.html) they document the REST
+applications of any namespace. Tests: [OpenAPITest](tests/CrunchCo/Test/OpenAPITest.cls).
+
+### Late supply
+
+```bash
+curl -u superuser:SYS "http://localhost:52773/api/crunchco/v1/supply/late"
+```
+
+Most late first: shipments in transit more than 24 h past their committed arrival time, and
+purchase order lines not shipped more than 24 h after their requested ship date. Each item gives
+the supplier, purchase order, product, quantity, days late, the baskets that use the product and
+the shippable stock left (`stockOut` is true when none is left).
+
+### Humidity alerts
+
+```bash
+curl -u superuser:SYS "http://localhost:52773/api/crunchco/v1/humidity/status"
+```
+
+The answer gives the risk level (OK, WATCH or HIGH), the humidity now and over the next 48 hours,
+the open SCO issue, every humidity-sensitive lot exposed (cookies and candy, soonest expiry first)
+and the actions to take.
+
+What spoils cookies is the air of the zone where they wait, not the outdoor air. Our own dataset
+([dataset-crunchco](dataset-crunchco)) gives the warehouse 4 zones (dock doors, packing area, core
+storage, chocolate cool room), the zone of each lot, and three weeks of hourly readings from one
+humidity sensor per zone and a weather station on the roof.
+
+At install, **Embedded Python** (`CrunchCo.Warehouse.ZoneModel`) learns from those readings how
+each zone follows the outdoor air: the share of outdoor water vapor that reaches it (0.85 at the
+dock doors, 0.05 in the air-conditioned cool room) and its temperature. Every hour, each zone is
+then assessed: its sensor gives the humidity now, its model turns the weather forecast into the
+zone forecast, and the rule alerts above 65 percent (watch above 60). A cold damp winter night is
+fine (95 percent outside, under 60 percent at the docks); a mild wet storm is not.
+
+![Humidity](docs/screenshots/humidity.png)
+
+Every hour the **CrunchCo Weather Poll** service gets the weather of the warehouse (its
+coordinates come from the SCO location `LOC-WARE-001`). The **CrunchCo Humidity Alert Process**
+assesses every zone, stores the readings with the humidity of the most exposed zone, refreshes the
+`CrunchCoHumidity` cube and its two KPIs, then, for each zone holding humidity-sensitive lots,
+raises an SCO issue when the risk is HIGH (one per zone, refreshed at each poll) and closes it
+through SCO when the air is back to normal.
+
+The weather always comes in over HTTP, in the Open-Meteo forecast format. For the demo, the
+**weather-mock** container of `docker-compose.yml` imitates the Open-Meteo API with two scenarios
+of the as-of day (files in [weather-mock](weather-mock), regenerated by `weather-mock/generate.py`):
+a mild wet storm (14 humid hours, the default) and dry weather. Switch from an IRIS terminal
+(`docker compose exec sco iris session IRIS -U SC`):
+
+```objectscript
+// dry weather: the open humidity issue is closed automatically
+do ##class(CrunchCo.Setup.Installer).SetWeatherSource("dry")
+// the storm again: a new issue is raised
+do ##class(CrunchCo.Setup.Installer).SetWeatherSource("storm")
+// real weather from https://api.open-meteo.com (needs Internet access)
+do ##class(CrunchCo.Setup.Installer).SetWeatherSource("live")
+```
+
+Each call polls at once. The same settings are visible in the Management Portal (production
+`SC.Core.BP.SCDefaultProduction`, item **CrunchCo Weather Operation**).
+
+### KPIs and issues
+
+Management Portal: `http://localhost:52773/csp/sys/%25CSP.Portal.Home.zen?$NAMESPACE=SC`
+
+- KPIs: see [kpi/README.md](kpi/README.md)
+- Issues: SCO Issue Management. SCO raises them itself for `CrunchCoLateShipmentsInTransit`
+  (one per late shipment) and `CrunchCoExpiredStock` (one per expired lot); the humidity pipeline
+  raises `CrunchCoWarehouseHumidityHigh`
+
+## How it works
+
+```
+dataset/*.csv --DataLoader--> SC_Data.* (SCO data model) --Planning.Service--> orders at risk,
+                                 |                                            component outlook
+        +---------------+--------+--------+----------------+
+        |               |                 |                |
+ SupplierDelivery  InventoryExpiry   SalesOrders /    LotFinder --> /v1/lots/next-expiring
+      cube              cube         SalesLines cubes
+        |               |                 |
+        +-------- 13 Business KPIs (kpi/*.json) --------+--> SCO Workbench dashboard
+                        |                               |
+                        +--> SCO issues (KPI task)      +--> /v1/briefing --> Monday Morning page
+                                                                 ^
+Open-Meteo or weather-mock (HTTP)                                |
+   |                                                             |
+WeatherPollService -> HumidityAlertProcess -> WeatherOperation   |
+   (every hour)          |  stores CrunchCo.Weather.Reading, rebuilds the Humidity cube
+                         |  HumidityRule: OK / WATCH / HIGH
+                         +--> SC.Data.Issue (one open issue per location, closed when dry)
+```
+
+## Configuration
+
+Settings are stored in `^CrunchCo.Config` (see `CrunchCo.Util.Config`):
+
+| Key | Default | Meaning |
+|---|---|---|
+| AsOfDate | 2026-12-11 | "Today" for every date rule; `TODAY` uses the system date |
+| MinShelfLifeDays | 21 | A lot must still be good this many days after the as-of date to ship |
+| DraftZoneTempC | 12 | Temperature of the draft zones, used to estimate their humidity |
+| HumidityWatchPct / HumidityHighPct | 60 / 65 | Draft zone relative humidity thresholds |
+| HumidityHighHours | 6 | Forecast hours at or above the high threshold that make the risk HIGH |
+| HumiditySensitiveCategories | Cookies,Candy | Product categories that spoil in damp air |
+| ScoWebHost / ScoWebPort | webgateway / 80 | Where the briefing reaches the SCO KPI REST API |
+
+## Tests
+
+```bash
+docker compose exec -T sco iris session IRIS -U SC < scripts/run-tests.script
+```
+
+## Project layout
+
+| Path | Contents |
+|---|---|
+| `src/CrunchCo` | ObjectScript and Embedded Python sources (API, cubes, interoperability, issues, planning, zone models, page data, REST API documentation, setup) |
+| `tests/CrunchCo` | Unit tests |
+| `web` | Monday Morning page (HTML, CSS, JavaScript, ECharts) and REST API documentation page (Swagger UI) |
+| `dashboard` | SCO Workbench dashboard layout |
+| `dataset` | Column mapping and checksums of the contest dataset (the CSV files are downloaded) |
+| `dataset-crunchco` | Our own dataset: warehouse zones, lot locations, humidity sensor readings, and its generator |
+| `weather-mock` | Imitation of the Open-Meteo API: nginx configuration and the two scenarios |
+| `kpi` | Business KPI definitions |
+| `scripts` | Install, IPM install, dataset download, Workbench, KPI deployment and test scripts |
+| `webgateway` | Web Gateway configuration |
+
+## Bonus table
+
+| Bonus Title | Proof | Added |
+|---|---|---|
+| Build Your Own Dataset | [dataset-crunchco](dataset-crunchco): 4 warehouse zones (also SCO locations), the zone of the 120 lots (`SC_Data.ProductInventory.locationNumber`) and 2,560 hourly humidity sensor readings, generated by [generate.py](dataset-crunchco/generate.py); loaded at install and used by the humidity alerts | + |
+| Business Intelligence Visualization | | |
+| Embedded Python | [CrunchCo.Warehouse.ZoneModel](src/CrunchCo/Warehouse/ZoneModel.cls): Python methods read the sensor history with `iris.sql` and fit, for each zone, how its air follows the outdoor air (`statistics.linear_regression`); the models drive the zone humidity forecasts and alerts. Unit tests: [ZoneModelTest](tests/CrunchCo/Test/ZoneModelTest.cls) | + |
+| Docker Container Usage | [docker-compose.yml](docker-compose.yml) runs SCO, the Web Gateway and the weather mock; [scripts/install.sh](scripts/install.sh) installs everything; see [Installation](#installation) and, to try a warehouse task, [Next lot to pack](#next-lot-to-pack-fefo) | + |
+| IPM Package Deployment | | |
+| Online Demo | | |
+| Implement InterSystems Community Idea | [DPI-I-767 Automatically Expose Interactive API Documentation](https://ideas.intersystems.com/ideas/DPI-I-767): every REST application of the namespace (ours and SCO's six APIs) gets interactive documentation built from its dispatch class, Swagger UI with Try it out, see [REST API documentation](#rest-api-documentation-community-idea-dpi-i-767); [CrunchCo.REST.OpenAPI](src/CrunchCo/REST/OpenAPI.cls), tests [OpenAPITest](tests/CrunchCo/Test/OpenAPITest.cls) | + |
+| Find a Bug in Supply Chain Orchestrator | | |
+| Complete the Survey | | |
+| First Article on Developer Community | | |
+| Second Article on Developer Community | | |
+| Video | | |
+
+## Credits and license
+
+MIT, see [LICENSE](LICENSE). The installer downloads the dataset from
+[sc-developer-contest-setup](https://github.com/isc-chlangle/sc-developer-contest-setup); the
+Web Gateway configuration comes from
+[sco-community-setup-example](https://github.com/intersystems-community/sco-community-setup-example),
+both MIT licensed. The page uses [Apache ECharts](https://echarts.apache.org) 6.1.0 (Apache License
+2.0). See [NOTICE.md](NOTICE.md).

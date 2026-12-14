@@ -1,0 +1,200 @@
+{
+  "config": {
+    "schemaVersion": 1,
+    "tiles": [
+      {
+        "id": "late-orders",
+        "kind": "chart",
+        "title": "Late store orders not delivered yet",
+        "layout": {
+          "w": 1,
+          "h": 1
+        },
+        "selection": {
+          "source": "kpi",
+          "kpi": "CrunchCoLateSalesOrders"
+        }
+      },
+      {
+        "id": "orders-at-risk",
+        "kind": "chart",
+        "title": "Store orders that cannot be packed on time",
+        "layout": {
+          "w": 1,
+          "h": 1
+        },
+        "selection": {
+          "source": "kpi",
+          "kpi": "CrunchCoOrdersAtRisk"
+        }
+      },
+      {
+        "id": "late-shipments",
+        "kind": "chart",
+        "title": "Late supply shipments in transit",
+        "layout": {
+          "w": 1,
+          "h": 1
+        },
+        "selection": {
+          "source": "kpi",
+          "kpi": "CrunchCoLateShipmentsInTransit"
+        }
+      },
+      {
+        "id": "humid-hours",
+        "kind": "chart",
+        "title": "Humid hours forecast, next 48 h",
+        "layout": {
+          "w": 1,
+          "h": 1
+        },
+        "selection": {
+          "source": "kpi",
+          "kpi": "CrunchCoWarehouseHumidityHigh"
+        }
+      },
+      {
+        "id": "supplier-rate-by-supplier",
+        "kind": "chart",
+        "title": "Supplier on-time rate by supplier",
+        "layout": {
+          "w": 2,
+          "h": 1
+        },
+        "selection": {
+          "source": "kpi",
+          "kpi": "CrunchCoSupplierOnTimeRate",
+          "expandDimension": "supplier"
+        }
+      },
+      {
+        "id": "supplier-rate",
+        "kind": "chart",
+        "title": "Supplier on-time rate",
+        "layout": {
+          "w": 1,
+          "h": 1
+        },
+        "selection": {
+          "source": "kpi",
+          "kpi": "CrunchCoSupplierOnTimeRate"
+        }
+      },
+      {
+        "id": "revenue-by-basket",
+        "kind": "chart",
+        "title": "Revenue by basket",
+        "layout": {
+          "w": 2,
+          "h": 1
+        },
+        "selection": {
+          "source": "kpi",
+          "kpi": "CrunchCoRevenue",
+          "expandDimension": "product"
+        }
+      },
+      {
+        "id": "store-rate",
+        "kind": "chart",
+        "title": "Store orders delivered on time",
+        "layout": {
+          "w": 1,
+          "h": 1
+        },
+        "selection": {
+          "source": "kpi",
+          "kpi": "CrunchCoSalesOnTimeRate"
+        }
+      },
+      {
+        "id": "expiring-by-category",
+        "kind": "chart",
+        "title": "Stock expiring within 3 weeks, by category",
+        "layout": {
+          "w": 2,
+          "h": 1
+        },
+        "selection": {
+          "source": "kpi",
+          "kpi": "CrunchCoInventoryExpiringSoon",
+          "expandDimension": "category"
+        }
+      },
+      {
+        "id": "expired-lots",
+        "kind": "chart",
+        "title": "Expired lots still in stock",
+        "layout": {
+          "w": 1,
+          "h": 1
+        },
+        "selection": {
+          "source": "kpi",
+          "kpi": "CrunchCoExpiredStock"
+        }
+      },
+      {
+        "id": "expiring-rate",
+        "kind": "chart",
+        "title": "Stock expiring within 3 weeks",
+        "layout": {
+          "w": 1,
+          "h": 1
+        },
+        "selection": {
+          "source": "kpi",
+          "kpi": "CrunchCoInventoryExpiringSoon"
+        }
+      },
+      {
+        "id": "missing-items",
+        "kind": "chart",
+        "title": "Store orders shipped with a missing item",
+        "layout": {
+          "w": 1,
+          "h": 1
+        },
+        "selection": {
+          "source": "kpi",
+          "kpi": "CrunchCoOrdersMissingItems"
+        }
+      },
+      {
+        "id": "humidity-now",
+        "kind": "chart",
+        "title": "Most exposed zone humidity now",
+        "layout": {
+          "w": 1,
+          "h": 1
+        },
+        "selection": {
+          "source": "kpi",
+          "kpi": "CrunchCoWarehouseHumidityNow"
+        }
+      },
+      {
+        "id": "issues",
+        "kind": "table",
+        "title": "SCO issues",
+        "layout": {
+          "w": 3,
+          "h": 2
+        },
+        "selection": {
+          "table": "SC.Data.Issue",
+          "columns": [
+            "status",
+            "severity",
+            "description",
+            "triggerObjectId",
+            "impactedObjectType",
+            "impactedObjectId",
+            "recordCreatedTime"
+          ]
+        }
+      }
+    ]
+  }
+}

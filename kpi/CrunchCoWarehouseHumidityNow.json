@@ -1,0 +1,27 @@
+{
+  "name": "CrunchCoWarehouseHumidityNow",
+  "label": "Most Exposed Zone Humidity Now",
+  "description": "Relative humidity now in the most exposed zone that holds humidity sensitive lots, from its sensor, in percent",
+  "type": "DeepSee",
+  "baseObject": "Location",
+  "status": "Active",
+  "watchingThreshold": 60,
+  "warningThreshold": 65,
+  "issueKpi": false,
+  "deepseeKpiSpec": {
+    "namespace": "SC",
+    "cube": "CrunchCoHumidity",
+    "kpiMeasure": "avgZoneHumidity",
+    "valueType": "raw",
+    "kpiConditions": [
+      "[latestObservation].[H1].[flag].&[Yes]"
+    ],
+    "kpiDimensions": [
+      {
+        "name": "location",
+        "label": "Location",
+        "cubeDimension": "[location].[H1].[id]"
+      }
+    ]
+  }
+}

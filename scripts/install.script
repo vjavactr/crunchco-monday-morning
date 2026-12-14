@@ -1,0 +1,6 @@
+set sc = $system.OBJ.LoadDir("/opt/crunchco/src", "ck-d", .errors, 1)
+if 'sc do $system.Status.DisplayError(sc)
+set:sc sc = ##class(CrunchCo.Setup.Installer).Run("/opt/crunchco")
+if 'sc do $system.Status.DisplayError(sc)
+if sc write !, "CRUNCHCO INSTALL OK", !
+halt

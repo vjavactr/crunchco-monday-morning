@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Export generator="Cache" version="25">
+  <Document name="crunchco-monday-morning.ZPM">
+    <Module>
+      <Name>crunchco-monday-morning</Name>
+      <Version>1.0.0</Version>
+      <Description>CrunchCo Monday Morning for InterSystems Supply Chain Orchestrator: today's actions for the warehouse manager, supplier and store order KPIs, next-expiring lot API, humidity alerts by warehouse zone (zone models fitted with Embedded Python), packing plan and reorder suggestions. Needs SCO 2026.1 (namespace SC); downloads the contest dataset at install.</Description>
+      <Keywords>supply chain orchestrator,SCO,business KPI,analytics cube,issue management,interoperability,embedded python,FEFO,humidity</Keywords>
+      <Packaging>module</Packaging>
+      <SourcesRoot>src</SourcesRoot>
+      <Resource Name="CrunchCo.PKG"/>
+      <UnitTest Name="/tests" Package="CrunchCo.Test" Phase="test"/>
+      <!-- Files the installer needs, copied to a permanent folder (a package installed from a
+           registry is extracted to a temporary folder). Only the column map and the checksums of
+           the contest dataset: the installer downloads the CSV files from the contest repository. -->
+      <FileCopy Name="dataset/column-map.json" Target="${mgrdir}crunchco/app/dataset/column-map.json"/>
+      <FileCopy Name="dataset/SHA256SUMS" Target="${mgrdir}crunchco/app/dataset/SHA256SUMS"/>
+      <FileCopy Name="dataset-crunchco/" Target="${mgrdir}crunchco/app/dataset-crunchco/"/>
+      <FileCopy Name="kpi/" Target="${mgrdir}crunchco/app/kpi/"/>
+      <FileCopy Name="web/" Target="${mgrdir}crunchco/app/web/"/>
+      <SystemRequirements Interoperability="enabled"/>
+      <!-- Loads the datasets, fits the zone models, plans, builds the cubes, deploys the KPIs,
+           creates the web applications and adds the humidity pipeline to the SCO production -->
+      <Invoke Class="CrunchCo.Setup.Installer" Method="Run" Phase="Activate" When="After" CheckStatus="true">
+        <Arg>${mgrdir}crunchco/app</Arg>
+      </Invoke>
+    </Module>
+  </Document>
+</Export>

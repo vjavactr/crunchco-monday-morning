@@ -1,0 +1,22 @@
+{
+  "about": "Load order and CSV header to SC_Data column mapping used by CrunchCo.Setup.DataLoader. Headers not listed in columns are matched to a column of the same name (case insensitive). Unmatched headers are reported and skipped. Verified against SCO 2026.1-1.7.3 on 2026-12-08 (run CrunchCo.Setup.DataLoader.Describe to list the real columns).",
+  "files": [
+    { "file": "locations.csv",           "table": "Location",           "columns": { "ID": "uid", "State": "stateProvince", "Zip": "postalCode" } },
+    { "file": "carriers.csv",            "table": "Carrier",            "columns": { "ID": "uid" } },
+    { "file": "suppliers.csv",           "table": "Supplier",           "columns": { "ID": "uid", "PrimaryLocation": "primaryLocationId" } },
+    { "file": "customers.csv",           "table": "Customer",           "columns": { "ID": "uid", "PrimaryLocation": "primaryLocationId" } },
+    { "file": "products.csv",            "table": "Product",            "columns": { "ID": "uid", "Brand": "productBrand", "Category": "productCategory", "Family": "productFamily" } },
+    { "file": "BOM.csv",                 "table": "BOM",                "columns": { "bomid": "uid", "Parent Item Id": "parentItemId", "Unit of Measure": "unitOfMeasure", "Is Alternate": "isAlternate" } },
+    { "file": "inventoryThresholds.csv", "table": "InventoryThreshold", "columns": { "id": "uid", "LocationId": "siteLocationId", "UpperThreshold": "quantityUpperThreshold", "LowerThreshold": "quantityLowerThreshold" } },
+    { "file": "productInventory.csv",    "table": "ProductInventory",   "columns": { "id": "uid", "LocationId": "siteLocationId", "UoM": "quantityUom" } },
+    { "file": "demandPlan.csv",          "table": "DemandPlan",         "columns": { "ID": "uid", "Product": "productId", "Location": "locationId", "PeriodLength": "timeFrameDays", "QuantityUOM": "quantityUom" } },
+    { "file": "purchaseOrders.csv",      "table": "PurchaseOrder",      "columns": { "ID": "uid", "Status": "orderStatus", "PlacedDate": "orderPlacedDate", "ShipTo": "shipToLocationId", "ValueCurrency": "orderCurrency", "RequestShipDate": "requestedShipDate" } },
+    { "file": "purchaseOrderLines.csv",  "table": "PurchaseOrderLine",  "columns": { "ID": "uid", "OrderId": "purchaseOrderId", "UoM": "unitOfMeasure", "Currency": "valueCurrency" } },
+    { "file": "salesOrders.csv",         "table": "SalesOrder",         "columns": { "ID": "uid", "Status": "orderStatus", "PlacedDate": "orderPlacedDate", "ShipTo": "shipToLocationId", "ValueCurrency": "orderCurrency", "RequestShipDate": "requestedShipDate" } },
+    { "file": "salesOrderLines.csv",     "table": "SalesOrderLine",     "columns": { "ID": "uid", "OrderId": "salesOrderId", "UoM": "unitOfMeasure", "Currency": "valueCurrency" } },
+    { "file": "supplyShipments.csv",     "table": "SupplyShipment",     "columns": { "ID": "uid", "OriginId": "originLocationId", "DestinationId": "destinationLocationId", "ShipDate": "actualShipDate", "ETA": "estimatedTimeOfArrival", "DeliveryDate": "actualTimeOfArrival", "RequestedDeliveryDate": "requestedTimeOfArrival", "CommittedDeliveryDate": "committedTimeOfArrival" } },
+    { "file": "supplyShipmentLines.csv", "table": "SupplyShipmentLine", "columns": { "ID": "uid", "ShipmentId": "supplyShipmentId", "OrderLineId": "purchaseOrderLineId", "OrderId": "purchaseOrderId", "OrderLineNumber": "purchaseOrderLineNumber", "Quantity": "quantityShipped", "UoM": "unitOfMeasure" } },
+    { "file": "salesShipments.csv",      "table": "SalesShipment",      "columns": { "ID": "uid", "OriginId": "originLocationId", "DestinationId": "destinationLocationId", "ShipDate": "actualShipDate", "ETA": "estimatedTimeOfArrival", "DeliveryDate": "actualTimeOfArrival", "RequestedDeliveryDate": "requestedTimeOfArrival", "CommittedDeliveryDate": "committedTimeOfArrival" } },
+    { "file": "salesShipmentLines.csv",  "table": "SalesShipmentLine",  "columns": { "ID": "uid", "ShipmentId": "salesShipmentId", "OrderLineId": "salesOrderLineId", "OrderId": "salesOrderId", "OrderLineNumber": "salesOrderLineNumber", "Quantity": "quantityShipped", "UoM": "unitOfMeasure" } }
+  ]
+}

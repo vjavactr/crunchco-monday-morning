@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
+  <title>Monday Morning - CrunchCo</title>
+  <link rel="stylesheet" href="assets/app.css?v=6">
+</head>
+<body>
+  <div class="viz-root" id="app" aria-busy="true">
+    <header class="topbar">
+      <div>
+        <h1>Monday Morning</h1>
+        <p class="subtitle"><span id="location">CrunchCo Distribution Center</span> &middot; <span id="asof">loading data&hellip;</span></p>
+      </div>
+      <nav class="toolbar" aria-label="Page tools">
+        <a id="workbench-link" href="http://localhost:3000/workbench?view=dashboard" target="_blank" rel="noopener">Workbench dashboard</a>
+        <a href="/csp/sys/%25CSP.Portal.Home.zen?$NAMESPACE=SC" target="_blank" rel="noopener">SCO portal</a>
+        <a href="docs.html?app=/api/crunchco">API docs</a>
+        <button type="button" id="refresh">Refresh</button>
+        <button type="button" id="theme" aria-label="Switch light or dark theme">Theme</button>
+        <button type="button" id="signout">Sign out</button>
+      </nav>
+    </header>
+
+    <main>
+      <p class="error" id="error" hidden></p>
+
+      <section aria-labelledby="today-title">
+        <h2 id="today-title">Today</h2>
+        <ol class="actions" id="actions"></ol>
+      </section>
+
+      <section aria-labelledby="kpi-title">
+        <h2 id="kpi-title">Key figures</h2>
+        <div class="tiles" id="tiles"></div>
+      </section>
+
+      <section id="humidity" aria-labelledby="humidity-title">
+        <h2 id="humidity-title">Humidity</h2>
+        <div class="grid">
+          <figure class="card" data-chart="humidity">
+            <figcaption><span class="card-title">Humidity by zone, next 48 hours</span><button type="button" class="table-toggle">Table</button></figcaption>
+            <div class="chart" role="img" aria-label="Humidity forecast of the warehouse zones and outdoor humidity, next 48 hours"></div>
+            <div class="table-view" hidden></div>
+            <p class="list-foot" id="humidity-note"></p>
+          </figure>
+          <div class="card">
+            <div class="card-head"><span class="card-title">Zones</span><span class="card-note" id="zones-note"></span></div>
+            <div class="list" id="zones"></div>
+            <ul class="bullets spaced" id="humidity-actions"></ul>
+            <div class="card-head spaced"><span class="card-title">Humidity-sensitive lots exposed</span><span class="card-note" id="exposed-note"></span></div>
+            <div class="list" id="exposed-lots"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="plan" aria-labelledby="plan-title">
+        <h2 id="plan-title">Packing plan</h2>
+        <div class="grid">
+          <figure class="card" data-chart="plan">
+            <figcaption><span class="card-title">Projected stock of the components that run short</span><button type="button" class="table-toggle">Table</button></figcaption>
+            <div class="chart" role="img" aria-label="Projected stock by week of the components that run short"></div>
+            <div class="table-view" hidden></div>
+            <p class="list-foot" id="plan-note"></p>
+          </figure>
+          <div class="card">
+            <div class="card-head"><span class="card-title">Reorders to place</span><span class="card-note" id="reorders-note"></span></div>
+            <div class="list" id="reorders"></div>
+            <div class="card-head spaced"><span class="card-title">Orders that cannot be packed on their ship date</span><span class="card-note" id="risk-note"></span></div>
+            <div class="list" id="orders-at-risk"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="stock" aria-labelledby="stock-title">
+        <h2 id="stock-title">Stock</h2>
+        <div class="grid">
+          <figure class="card" data-chart="expiring">
+            <figcaption><span class="card-title">Stock expiring within 3 weeks, by category</span><button type="button" class="table-toggle">Table</button></figcaption>
+            <div class="chart" role="img" aria-label="Share of stock expiring within 3 weeks by category"></div>
+            <div class="table-view" hidden></div>
+          </figure>
+          <div class="card" id="expired">
+            <div class="card-head"><span class="card-title">Expired lots to remove</span><span class="card-note" id="expired-note"></span></div>
+            <div class="list" id="expired-lots"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="supply" aria-labelledby="supply-title">
+        <h2 id="supply-title">Suppliers</h2>
+        <div class="grid">
+          <figure class="card" data-chart="suppliers">
+            <figcaption><span class="card-title">On-time delivery rate by supplier</span><button type="button" class="table-toggle">Table</button></figcaption>
+            <div class="chart" role="img" aria-label="On-time delivery rate by supplier"></div>
+            <div class="table-view" hidden></div>
+          </figure>
+          <div class="card">
+            <div class="card-head"><span class="card-title">Late supply, most late first</span><span class="card-note" id="supply-note"></span></div>
+            <div class="list" id="late-supply"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="orders" aria-labelledby="orders-title">
+        <h2 id="orders-title">Store orders</h2>
+        <div class="grid">
+          <figure class="card" data-chart="revenue">
+            <figcaption><span class="card-title">Revenue by basket</span><button type="button" class="table-toggle">Table</button></figcaption>
+            <div class="chart" role="img" aria-label="Revenue by basket"></div>
+            <div class="table-view" hidden></div>
+          </figure>
+          <div class="card">
+            <div class="card-head"><span class="card-title">Late store orders not delivered</span><span class="card-note" id="orders-note"></span></div>
+            <div class="list" id="late-orders"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      Data from InterSystems Supply Chain Orchestrator. Key figures are SCO Business KPIs; their issues are in SCO Issue Management.
+      <span id="generated"></span>
+    </footer>
+  </div>
+
+  <div class="signin" id="signin" hidden>
+    <form class="signin-card" id="signin-form">
+      <h2 class="signin-title">Sign in to Supply Chain Orchestrator</h2>
+      <p class="muted">Use your SCO user. The demo instance uses superuser / SYS.</p>
+      <label>User <input name="user" autocomplete="username" required value="superuser"></label>
+      <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+      <p class="error" id="signin-error" hidden></p>
+      <button type="submit">Sign in</button>
+    </form>
+  </div>
+  <script src="assets/echarts.min.js?v=6.1.0" charset="utf-8"></script>
+  <script src="assets/app.js?v=7" charset="utf-8"></script>
+</body>
+</html>

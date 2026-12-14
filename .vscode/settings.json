@@ -1,0 +1,17 @@
+{
+  "intersystems.servers": {
+    "crunchco-sco": {
+      "webServer": { "scheme": "http", "host": "localhost", "port": 52773 },
+      "username": "superuser"
+    }
+  },
+  "objectscript.conn": {
+    "active": true,
+    "server": "crunchco-sco",
+    "ns": "SC"
+  },
+  "objectscript.export": {
+    "folder": "src",
+    "addCategory": false
+  }
+}

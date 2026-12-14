@@ -1,0 +1,23 @@
+{
+  "name": "CrunchCoOrdersAtRisk",
+  "label": "Store Orders That Cannot Be Packed On Time",
+  "description": "Open store orders that cannot be packed on their committed ship date because a component is short",
+  "type": "DeepSee",
+  "baseObject": "SalesOrder",
+  "status": "Active",
+  "watchingThreshold": 0,
+  "warningThreshold": 10,
+  "issueKpi": true,
+  "defaultIssueSeverity": 2,
+  "deepseeKpiSpec": {
+    "namespace": "SC",
+    "cube": "CrunchCoSalesOrders",
+    "kpiMeasure": "%COUNT",
+    "valueType": "raw",
+    "kpiConditions": ["[packingAtRisk].[H1].[flag].&[Yes]"],
+    "kpiDimensions": [
+      { "name": "store", "label": "Store", "cubeDimension": "[customer].[H1].[name]" },
+      { "name": "plan", "label": "Packing Plan", "cubeDimension": "[packingRisk].[H1].[status]" }
+    ]
+  }
+}

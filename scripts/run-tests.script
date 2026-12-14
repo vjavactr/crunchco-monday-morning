@@ -1,0 +1,12 @@
+set sc = $system.OBJ.LoadDir("/opt/crunchco/tests", "ck-d", .errors, 1)
+if 'sc do $system.Status.DisplayError(sc)
+set hadRoot = $data(^UnitTestRoot), oldRoot = $get(^UnitTestRoot), ^UnitTestRoot = "/opt/crunchco/tests/"
+do ##class(%UnitTest.Manager).DebugRunTestCase("CrunchCo/Test", "CrunchCo.Test.LotFinderTest", "/noload/nodelete", "")
+do ##class(%UnitTest.Manager).DebugRunTestCase("CrunchCo/Test", "CrunchCo.Test.HumidityRuleTest", "/noload/nodelete", "")
+do ##class(%UnitTest.Manager).DebugRunTestCase("CrunchCo/Test", "CrunchCo.Test.IssueDataTest", "/noload/nodelete", "")
+do ##class(%UnitTest.Manager).DebugRunTestCase("CrunchCo/Test", "CrunchCo.Test.KpiStatusTest", "/noload/nodelete", "")
+do ##class(%UnitTest.Manager).DebugRunTestCase("CrunchCo/Test", "CrunchCo.Test.PlanningTest", "/noload/nodelete", "")
+do ##class(%UnitTest.Manager).DebugRunTestCase("CrunchCo/Test", "CrunchCo.Test.ZoneModelTest", "/noload/nodelete", "")
+do ##class(%UnitTest.Manager).DebugRunTestCase("CrunchCo/Test", "CrunchCo.Test.OpenAPITest", "/noload/nodelete", "")
+if hadRoot { set ^UnitTestRoot = oldRoot } else { kill ^UnitTestRoot }
+halt

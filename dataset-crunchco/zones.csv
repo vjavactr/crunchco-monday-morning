@@ -1,0 +1,5 @@
+ID,Name,Type,Status,ParentLocation,DraftExposed,SensorId
+LOC-WARE-001-DOCK,CrunchCo DC - Dock doors,Warehouse Zone,Active,LOC-WARE-001,Yes,SENSOR-DOCK-1
+LOC-WARE-001-PACK,CrunchCo DC - Packing area,Warehouse Zone,Active,LOC-WARE-001,Yes,SENSOR-PACK-1
+LOC-WARE-001-CORE,CrunchCo DC - Core storage,Warehouse Zone,Active,LOC-WARE-001,No,SENSOR-CORE-1
+LOC-WARE-001-COOL,CrunchCo DC - Chocolate cool room,Warehouse Zone,Active,LOC-WARE-001,No,SENSOR-COOL-1

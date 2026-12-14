@@ -1,0 +1,35 @@
+{
+  "name": "CrunchCoRevenue",
+  "label": "Revenue By Basket",
+  "description": "Value of the active store order lines, by basket",
+  "type": "DeepSee",
+  "baseObject": "SalesOrderLine",
+  "status": "Active",
+  "issueKpi": false,
+  "deepseeKpiSpec": {
+    "namespace": "SC",
+    "cube": "CrunchCoSalesLines",
+    "kpiMeasure": "revenue",
+    "valueType": "raw",
+    "kpiConditions": [
+      "[lineStatus].[H1].[status].&[Active]"
+    ],
+    "kpiDimensions": [
+      {
+        "name": "product",
+        "label": "Basket",
+        "cubeDimension": "[product].[H1].[name]"
+      },
+      {
+        "name": "family",
+        "label": "Basket Family",
+        "cubeDimension": "[product].[H1].[family]"
+      },
+      {
+        "name": "month",
+        "label": "Order Month",
+        "cubeDimension": "[orderPlacedDate].[H1].[Month]"
+      }
+    ]
+  }
+}

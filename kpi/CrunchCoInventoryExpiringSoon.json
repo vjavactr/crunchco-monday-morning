@@ -1,0 +1,35 @@
+{
+  "name": "CrunchCoInventoryExpiringSoon",
+  "label": "Inventory Expiring Within 3 Weeks",
+  "description": "Share of available stock that expires within 21 days of the as of date and can no longer be shipped",
+  "type": "DeepSee",
+  "baseObject": "ProductInventory",
+  "status": "Active",
+  "watchingThreshold": 20,
+  "warningThreshold": 35,
+  "issueKpi": false,
+  "deepseeKpiSpec": {
+    "namespace": "SC",
+    "cube": "CrunchCoInventoryExpiry",
+    "kpiMeasure": "availableQuantity",
+    "valueType": "percentage",
+    "kpiConditions": [
+      "[expiryStatus].[H1].[status].&[ExpiringSoon]"
+    ],
+    "baseConditions": [
+      "[inStock].[H1].[flag].&[Yes]"
+    ],
+    "kpiDimensions": [
+      {
+        "name": "category",
+        "label": "Product Category",
+        "cubeDimension": "[product].[H1].[category]"
+      },
+      {
+        "name": "product",
+        "label": "Product",
+        "cubeDimension": "[product].[H1].[name]"
+      }
+    ]
+  }
+}
