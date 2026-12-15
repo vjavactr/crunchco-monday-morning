@@ -1,0 +1,18 @@
+/// Host of the CrunchCo SCO container
+expression Server = "localhost" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: 67f773b8-8880-5851-8311-9dc009bafdb0
+
+	annotation PBI_ResultType = Text
+
+/// SQL (superserver) port published by docker-compose.yml
+expression Port = "41972" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: 5abc3196-d52e-513d-ae67-c8c1bcb91483
+
+	annotation PBI_ResultType = Text
+
+/// SCO namespace
+expression Namespace = "SC" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: 70ff72e3-8a5c-55fe-a496-6588b8cc302b
+
+	annotation PBI_ResultType = Text
+

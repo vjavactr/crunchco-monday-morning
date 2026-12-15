@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "mondayMorningCard3",
+  "position": {
+    "x": 648,
+    "y": 216,
+    "z": 9000,
+    "width": 296,
+    "height": 104,
+    "tabOrder": 9000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Weather forecast"
+                    }
+                  },
+                  "Property": "Humidity now, most exposed zone (%)"
+                }
+              },
+              "queryRef": "Weather forecast.Humidity now, most exposed zone (%)",
+              "nativeQueryRef": "Humidity now, most exposed zone (%)"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

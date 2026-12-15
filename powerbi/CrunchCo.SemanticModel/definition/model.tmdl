@@ -1,0 +1,21 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["Server", "Port", "Namespace", "Snapshot", "Supplier shipments", "Inventory lots", "Store orders", "Zone readings", "Weather forecast", "Zones", "Issues"]
+
+ref table Snapshot
+ref table 'Supplier shipments'
+ref table 'Inventory lots'
+ref table 'Store orders'
+ref table 'Zone readings'
+ref table 'Weather forecast'
+ref table Zones
+ref table Issues
+

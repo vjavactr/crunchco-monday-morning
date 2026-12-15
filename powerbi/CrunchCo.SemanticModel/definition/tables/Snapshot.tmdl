@@ -1,0 +1,55 @@
+table Snapshot
+	lineageTag: 56649d23-c8be-55e5-a905-f4ff40638d21
+
+	measure 'Snapshot label' = "Snapshot as of " & FORMAT(MAX(Snapshot[As-of date]), "dddd d mmmm yyyy")
+		lineageTag: 16bb2696-3015-57a6-b72c-64ae090e1dfa
+
+	column 'As-of date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: ed0b5590-9e19-5b17-b291-2a2e9e314542
+		summarizeBy: none
+		sourceColumn: AsOfDate
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Min shelf life days'
+		dataType: double
+		formatString: 0
+		lineageTag: f4d8631a-e97a-5569-a688-6cc36fe63d42
+		summarizeBy: none
+		sourceColumn: MinShelfLifeDays
+
+		annotation SummarizationSetBy = User
+
+	column 'Humidity watch threshold'
+		dataType: double
+		formatString: 0
+		lineageTag: 00680cc5-6edb-5ab6-9d40-1d9d5b4d8180
+		summarizeBy: none
+		sourceColumn: HumidityWatchPct
+
+		annotation SummarizationSetBy = User
+
+	column 'Humidity high threshold'
+		dataType: double
+		formatString: 0
+		lineageTag: e53c6518-0dd7-5f6a-beb3-e311943b74d3
+		summarizeBy: none
+		sourceColumn: HumidityHighPct
+
+		annotation SummarizationSetBy = User
+
+	partition Snapshot = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.DataSource([driver = "InterSystems IRIS ODBC35", server = Server, port = Port, database = Namespace], [HierarchicalNavigation = true]),
+				    Views = Source{[Name = "CrunchCo_Views", Kind = "Schema"]}[Data],
+				    Data = Views{[Name = "Snapshot", Kind = "View"]}[Data]
+				in
+				    Data
+
+	annotation PBI_ResultType = Table

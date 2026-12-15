@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "suppliersCard1",
+  "position": {
+    "x": 24,
+    "y": 96,
+    "z": 3000,
+    "width": 301,
+    "height": 104,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Supplier shipments"
+                    }
+                  },
+                  "Property": "Supplier on-time rate"
+                }
+              },
+              "queryRef": "Supplier shipments.Supplier on-time rate",
+              "nativeQueryRef": "Supplier on-time rate"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

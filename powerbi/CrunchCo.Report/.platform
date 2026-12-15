@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "CrunchCo"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "3ebca21f-9f14-507d-b2f8-8715077653b8"
+  }
+}

@@ -1,0 +1,246 @@
+table 'Store orders'
+	lineageTag: 0d238203-1543-5c21-a307-cd7845041c16
+
+	measure 'Store orders' = COUNTROWS('Store orders')
+		formatString: #,0
+		lineageTag: 59e81261-a691-5855-bbfb-bd7b470a2c9c
+
+	measure 'On-time store orders' = CALCULATE(COUNTROWS('Store orders'), 'Store orders'[Delivery status] = "On time")
+		formatString: #,0
+		lineageTag: 3d10ad62-f4a2-561e-85f0-9087274e020d
+
+	measure 'Late store orders' = CALCULATE(COUNTROWS('Store orders'), 'Store orders'[Delivery status] = "Late")
+		formatString: #,0
+		lineageTag: 6c8c052b-f86e-5ea0-80bd-9a75e426a8bc
+
+	measure 'Store on-time rate' = DIVIDE([On-time store orders], [On-time store orders] + [Late store orders])
+		formatString: 0.0%
+		lineageTag: 03d6ce9c-2977-559c-a676-8700a0f5aaa0
+
+	measure 'Late orders not delivered' = CALCULATE(COUNTROWS('Store orders'), 'Store orders'[Delivery status] = "Late", ISBLANK('Store orders'[Delivered at]))
+		formatString: #,0
+		lineageTag: f91a0d67-ce8b-58dc-bfec-efd0eaa43d82
+
+	measure 'Orders missing items' = CALCULATE(COUNTROWS('Store orders'), 'Store orders'[Missing item lines] > 0)
+		formatString: #,0
+		lineageTag: b466bb9d-4044-5dbb-a9ba-c59ada4a8735
+
+	measure 'Orders at risk' = CALCULATE(COUNTROWS('Store orders'), 'Store orders'[Packing at risk] = "Yes")
+		formatString: #,0
+		lineageTag: ab92f0ae-26c8-595f-a28b-9c5b3721da2a
+
+	measure 'Order value at risk' = CALCULATE(SUM('Store orders'[Order value]), 'Store orders'[Packing at risk] = "Yes")
+		formatString: #,0.00
+		lineageTag: 264dd99b-8609-5007-93a3-7ce929c5b70f
+
+	measure Revenue = SUM('Store orders'[Order value])
+		formatString: #,0.00
+		lineageTag: 3c5759b2-218b-5377-bfe5-d6ed67652b39
+
+	column 'Order id'
+		dataType: string
+		lineageTag: d463c67c-4650-556d-a208-d42ddf419185
+		summarizeBy: none
+		sourceColumn: OrderId
+
+		annotation SummarizationSetBy = User
+
+	column 'Store id'
+		dataType: string
+		lineageTag: 7b186c75-73cd-568f-a1d6-b3950e2d3e8f
+		summarizeBy: none
+		sourceColumn: StoreId
+
+		annotation SummarizationSetBy = User
+
+	column Store
+		dataType: string
+		lineageTag: 6fe1eb0a-c1b5-5980-bbbc-fb3056650487
+		summarizeBy: none
+		sourceColumn: Store
+
+		annotation SummarizationSetBy = User
+
+	column 'Order status'
+		dataType: string
+		lineageTag: d0ee5115-b76a-5295-8735-5180022be2ab
+		summarizeBy: none
+		sourceColumn: OrderStatus
+
+		annotation SummarizationSetBy = User
+
+	column 'Order value'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: f604e92d-5ee9-54e2-a352-2291fe1852d6
+		summarizeBy: none
+		sourceColumn: OrderValue
+
+		annotation SummarizationSetBy = User
+
+	column Currency
+		dataType: string
+		lineageTag: 1be213e3-c509-58ec-b4b4-4aadf49bc00c
+		summarizeBy: none
+		sourceColumn: Currency
+
+		annotation SummarizationSetBy = User
+
+	column 'Order placed'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: c76eb228-8530-5cba-b83b-5c29f72e7079
+		summarizeBy: none
+		sourceColumn: OrderPlaced
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Requested delivery'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 3baea8e3-cd42-5f31-8b49-ce239d52c520
+		summarizeBy: none
+		sourceColumn: RequestedDelivery
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Committed ship date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 6eaa44e8-807c-5712-85c8-ece9a072ba3a
+		summarizeBy: none
+		sourceColumn: CommittedShipDate
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Committed delivery'
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn
+		lineageTag: a7491895-68a1-5fbc-8be6-5d8e30464d0a
+		summarizeBy: none
+		sourceColumn: CommittedDelivery
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = DateTime
+
+	column 'Committed date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 3137c4ec-b8ff-5050-8038-d9fcbe4f2de3
+		summarizeBy: none
+		sourceColumn: CommittedDate
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Delivered at'
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn
+		lineageTag: b65c080b-529b-5659-9c3c-d2328b08f744
+		summarizeBy: none
+		sourceColumn: DeliveredAt
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = DateTime
+
+	column 'Hours late'
+		dataType: double
+		formatString: 0.0
+		lineageTag: 68287bbd-e7a2-5e03-a4ec-1a99c2435235
+		summarizeBy: none
+		sourceColumn: HoursLate
+
+		annotation SummarizationSetBy = User
+
+	column 'Delivery status'
+		dataType: string
+		lineageTag: 0692ee0b-2660-5a9e-aaad-61e1854ac44f
+		summarizeBy: none
+		sourceColumn: DeliveryStatus
+
+		annotation SummarizationSetBy = User
+
+	column 'Missing item lines'
+		dataType: int64
+		formatString: 0
+		lineageTag: 0739065d-7607-53f2-b8fb-bff150179b24
+		summarizeBy: none
+		sourceColumn: MissingItemLines
+
+		annotation SummarizationSetBy = User
+
+	column 'Packing plan'
+		dataType: string
+		lineageTag: 6acbf476-8d93-574b-91c0-db86758992b6
+		summarizeBy: none
+		sourceColumn: PackingPlan
+
+		annotation SummarizationSetBy = User
+
+	column 'Packing at risk'
+		dataType: string
+		lineageTag: cd9d0cd9-dbc9-53ec-ba42-addfde6c0571
+		summarizeBy: none
+		sourceColumn: PackingAtRisk
+
+		annotation SummarizationSetBy = User
+
+	column 'Planned ship date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: c5684d97-5cd6-5039-b82a-038f53a61e92
+		summarizeBy: none
+		sourceColumn: PlannedShipDate
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Pack date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: c5118529-bb8e-5b7c-b67e-303e10e2257d
+		summarizeBy: none
+		sourceColumn: PackDate
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Days late'
+		dataType: int64
+		formatString: 0
+		lineageTag: 7d454ede-0c88-55dd-b803-dd4c40a73ca0
+		summarizeBy: none
+		sourceColumn: DaysLate
+
+		annotation SummarizationSetBy = User
+
+	column 'Blocking components'
+		dataType: string
+		lineageTag: e802e7bd-4a71-5da0-a52f-4a157b35bc6b
+		summarizeBy: none
+		sourceColumn: Blocking
+
+		annotation SummarizationSetBy = User
+
+	partition 'Store orders' = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.DataSource([driver = "InterSystems IRIS ODBC35", server = Server, port = Port, database = Namespace], [HierarchicalNavigation = true]),
+				    Views = Source{[Name = "CrunchCo_Views", Kind = "Schema"]}[Data],
+				    Data = Views{[Name = "StoreOrder", Kind = "View"]}[Data]
+				in
+				    Data
+
+	annotation PBI_ResultType = Table

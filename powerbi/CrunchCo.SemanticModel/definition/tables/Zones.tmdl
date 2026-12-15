@@ -1,0 +1,128 @@
+table Zones
+	lineageTag: 413aef83-4543-58fa-a7df-3d734a87c36f
+
+	column 'Zone id'
+		dataType: string
+		lineageTag: 6e62c847-d41a-59f0-884d-6f42155f10aa
+		summarizeBy: none
+		sourceColumn: ZoneId
+
+		annotation SummarizationSetBy = User
+
+	column Zone
+		dataType: string
+		lineageTag: abaf46dd-a63b-5be7-ae7f-c531e32cf183
+		summarizeBy: none
+		sourceColumn: Zone
+
+		annotation SummarizationSetBy = User
+
+	column 'Warehouse id'
+		dataType: string
+		lineageTag: 1d4c45e5-f235-59a0-baab-76a22e467560
+		summarizeBy: none
+		sourceColumn: WarehouseId
+
+		annotation SummarizationSetBy = User
+
+	column 'Draft exposed'
+		dataType: string
+		lineageTag: 9444ae0a-418e-5224-bd48-2ddc4f9a9987
+		summarizeBy: none
+		sourceColumn: DraftExposed
+
+		annotation SummarizationSetBy = User
+
+	column 'Sensor id'
+		dataType: string
+		lineageTag: 4f2e8789-dfcb-58f8-ac3b-ea4fdeacedc8
+		summarizeBy: none
+		sourceColumn: SensorId
+
+		annotation SummarizationSetBy = User
+
+	column 'Vapor intercept'
+		dataType: double
+		formatString: 0.000
+		lineageTag: d6a0995b-a75a-5918-94e3-a3a770b91756
+		summarizeBy: none
+		sourceColumn: VaporIntercept
+
+		annotation SummarizationSetBy = User
+
+	column 'Vapor slope'
+		dataType: double
+		formatString: 0.0000
+		lineageTag: a44b2965-653b-5759-92be-6f18dff16f59
+		summarizeBy: none
+		sourceColumn: VaporSlope
+
+		annotation SummarizationSetBy = User
+
+	column 'Vapor R2'
+		dataType: double
+		formatString: 0.000
+		lineageTag: 4aa330d5-a190-5ea7-8b9c-5e8bbdd80473
+		summarizeBy: none
+		sourceColumn: VaporR2
+
+		annotation SummarizationSetBy = User
+
+	column 'Temperature intercept'
+		dataType: double
+		formatString: 0.00
+		lineageTag: 9d94e752-9daf-58e8-988a-5df4420e01f0
+		summarizeBy: none
+		sourceColumn: TempIntercept
+
+		annotation SummarizationSetBy = User
+
+	column 'Temperature slope'
+		dataType: double
+		formatString: 0.0000
+		lineageTag: 09f6b6e4-461e-5a5a-a45e-50b337c515b6
+		summarizeBy: none
+		sourceColumn: TempSlope
+
+		annotation SummarizationSetBy = User
+
+	column 'Temperature R2'
+		dataType: double
+		formatString: 0.000
+		lineageTag: 3f3bb514-0030-5665-9e3c-f1fe54671c77
+		summarizeBy: none
+		sourceColumn: TempR2
+
+		annotation SummarizationSetBy = User
+
+	column Samples
+		dataType: int64
+		formatString: 0
+		lineageTag: 74adad25-1015-5504-898b-0da141b9886d
+		summarizeBy: none
+		sourceColumn: Samples
+
+		annotation SummarizationSetBy = User
+
+	column 'Fitted at'
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn
+		lineageTag: 75907ec1-6413-5a1b-8ed4-0e794337fd4a
+		summarizeBy: none
+		sourceColumn: FittedAt
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = DateTime
+
+	partition Zones = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.DataSource([driver = "InterSystems IRIS ODBC35", server = Server, port = Port, database = Namespace], [HierarchicalNavigation = true]),
+				    Views = Source{[Name = "CrunchCo_Views", Kind = "Schema"]}[Data],
+				    Data = Views{[Name = "Zone", Kind = "View"]}[Data]
+				in
+				    Data
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,148 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "storeOrdersDetail",
+  "position": {
+    "x": 520,
+    "y": 216,
+    "z": 9000,
+    "width": 736,
+    "height": 480,
+    "tabOrder": 9000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Store orders"
+                    }
+                  },
+                  "Property": "Store"
+                }
+              },
+              "queryRef": "Store orders.Store",
+              "nativeQueryRef": "Store"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Store orders"
+                    }
+                  },
+                  "Property": "Planned ship date"
+                }
+              },
+              "queryRef": "Store orders.Planned ship date",
+              "nativeQueryRef": "Planned ship date"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Store orders"
+                    }
+                  },
+                  "Property": "Pack date"
+                }
+              },
+              "queryRef": "Store orders.Pack date",
+              "nativeQueryRef": "Pack date"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Store orders"
+                    }
+                  },
+                  "Property": "Days late"
+                }
+              },
+              "queryRef": "Store orders.Days late",
+              "nativeQueryRef": "Days late"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Store orders"
+                    }
+                  },
+                  "Property": "Blocking components"
+                }
+              },
+              "queryRef": "Store orders.Blocking components",
+              "nativeQueryRef": "Blocking components"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Store orders"
+                    }
+                  },
+                  "Property": "Order value at risk"
+                }
+              },
+              "queryRef": "Store orders.Order value at risk",
+              "nativeQueryRef": "Order value at risk"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Store orders"
+                  }
+                },
+                "Property": "Planned ship date"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": false
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Orders at risk: what blocks them'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

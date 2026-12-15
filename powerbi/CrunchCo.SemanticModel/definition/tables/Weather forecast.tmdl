@@ -1,0 +1,152 @@
+table 'Weather forecast'
+	lineageTag: 4d6a4ec0-5f58-55e4-9f7d-702107d260a9
+
+	measure 'Humidity now, most exposed zone (%)' = CALCULATE(MAX('Weather forecast'[Exposed zone humidity]), 'Weather forecast'[Forecast window] = "Now")
+		formatString: 0.0
+		lineageTag: 15292bcd-6393-5b5e-8267-591546325eec
+
+	measure 'Outdoor humidity now (%)' = CALCULATE(MAX('Weather forecast'[Outdoor humidity]), 'Weather forecast'[Forecast window] = "Now")
+		formatString: 0.0
+		lineageTag: 97f43b7e-791a-5139-99a8-f0c184448e5c
+
+	measure 'Humid hours, next 48 h' = VAR t = MAX(Snapshot[Humidity high threshold]) RETURN COALESCE(CALCULATE(COUNTROWS('Weather forecast'), 'Weather forecast'[Forecast window] = "Next 48 h", 'Weather forecast'[Exposed zone humidity] >= t), 0)
+		formatString: 0
+		lineageTag: ec9367f7-1936-5678-bc09-ca9e06e5b5cb
+
+	measure 'Most exposed zone (%)' = CALCULATE(AVERAGE('Weather forecast'[Exposed zone humidity]), 'Weather forecast'[Forecast window] IN {"Now", "Next 48 h"})
+		formatString: 0.0
+		lineageTag: 3d223af0-4a44-5c20-8b98-8ee27c32b239
+
+	measure 'Outdoor (%)' = CALCULATE(AVERAGE('Weather forecast'[Outdoor humidity]), 'Weather forecast'[Forecast window] IN {"Now", "Next 48 h"})
+		formatString: 0.0
+		lineageTag: 552f8e8d-89ec-5deb-8ab3-b135884af070
+
+	column 'Location id'
+		dataType: string
+		lineageTag: c9188aa3-7da8-5a78-9f32-02da6771ab0c
+		summarizeBy: none
+		sourceColumn: LocationId
+
+		annotation SummarizationSetBy = User
+
+	column 'Observed at'
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn
+		lineageTag: 238e884b-cd5d-5131-87d8-652aac853140
+		summarizeBy: none
+		sourceColumn: ObservedAt
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = DateTime
+
+	column 'Observed date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: aa1546ed-e6ff-534b-b54d-d47739e62149
+		summarizeBy: none
+		sourceColumn: ObservedDate
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Kind
+		dataType: string
+		lineageTag: c1512f07-3553-54cd-bcf1-bdab1325100c
+		summarizeBy: none
+		sourceColumn: Kind
+
+		annotation SummarizationSetBy = User
+
+	column 'Outdoor humidity'
+		dataType: double
+		formatString: 0.0
+		lineageTag: 4effd6d9-3cae-5ef6-84c2-d6ba528e31e6
+		summarizeBy: none
+		sourceColumn: OutdoorHumidity
+
+		annotation SummarizationSetBy = User
+
+	column 'Exposed zone humidity'
+		dataType: double
+		formatString: 0.0
+		lineageTag: e1266a9a-3219-5331-8906-e808f6fd98d4
+		summarizeBy: none
+		sourceColumn: ExposedZoneHumidity
+
+		annotation SummarizationSetBy = User
+
+	column 'Temperature (C)'
+		dataType: double
+		formatString: 0.0
+		lineageTag: ede221e9-b75c-5c74-904b-b3cf5c09920d
+		summarizeBy: none
+		sourceColumn: TemperatureC
+
+		annotation SummarizationSetBy = User
+
+	column 'Precipitation probability'
+		dataType: int64
+		formatString: 0
+		lineageTag: cb97f8d7-fa39-5561-9641-122b7b67cd11
+		summarizeBy: none
+		sourceColumn: PrecipitationProbability
+
+		annotation SummarizationSetBy = User
+
+	column Source
+		dataType: string
+		lineageTag: f69fa6af-535d-5090-b775-70e583402305
+		summarizeBy: none
+		sourceColumn: Source
+
+		annotation SummarizationSetBy = User
+
+	column 'Fetched at'
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn
+		lineageTag: 2914cd36-4b1e-5d75-b2ca-677314e9a4e2
+		summarizeBy: none
+		sourceColumn: FetchedAt
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = DateTime
+
+	column 'Hours ahead'
+		dataType: int64
+		formatString: 0
+		lineageTag: 8befb3aa-324d-531a-9729-d6eb6cab075d
+		summarizeBy: none
+		sourceColumn: HoursAhead
+
+		annotation SummarizationSetBy = User
+
+	column 'Humidity band'
+		dataType: string
+		lineageTag: 381986ff-222f-5c49-8306-70d1eba8a593
+		summarizeBy: none
+		sourceColumn: HumidityBand
+
+		annotation SummarizationSetBy = User
+
+	column 'Forecast window'
+		dataType: string
+		lineageTag: 9a159a2b-75db-51c3-8c36-ac9b8a21a976
+		summarizeBy: none
+		sourceColumn: ForecastWindow
+
+		annotation SummarizationSetBy = User
+
+	partition 'Weather forecast' = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.DataSource([driver = "InterSystems IRIS ODBC35", server = Server, port = Port, database = Namespace], [HierarchicalNavigation = true]),
+				    Views = Source{[Name = "CrunchCo_Views", Kind = "Schema"]}[Data],
+				    Data = Views{[Name = "WeatherForecast", Kind = "View"]}[Data]
+				in
+				    Data
+
+	annotation PBI_ResultType = Table

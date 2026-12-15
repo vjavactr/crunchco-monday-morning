@@ -1,0 +1,98 @@
+table 'Zone readings'
+	lineageTag: 01d66f82-50b8-5178-be7a-97c3229a02c7
+
+	measure 'Average humidity (%)' = AVERAGE('Zone readings'[Relative humidity])
+		formatString: 0.0
+		lineageTag: 0ee7dbf4-0381-51e7-b521-c4bb4e4ec64b
+
+	column 'Zone id'
+		dataType: string
+		lineageTag: 6a165d4d-38a3-5828-b71f-5787d78eccd6
+		summarizeBy: none
+		sourceColumn: ZoneId
+
+		annotation SummarizationSetBy = User
+
+	column Zone
+		dataType: string
+		lineageTag: e8a8b25d-b959-56fc-bcb1-5d0e4f3f5fc5
+		summarizeBy: none
+		sourceColumn: Zone
+
+		annotation SummarizationSetBy = User
+
+	column Exposure
+		dataType: string
+		lineageTag: 88c5e4ea-0d5a-5fd3-a64a-dfc77311cdd0
+		summarizeBy: none
+		sourceColumn: Exposure
+
+		annotation SummarizationSetBy = User
+
+	column 'Sensor id'
+		dataType: string
+		lineageTag: 89055961-2e1f-5ac9-b501-d290a5af5639
+		summarizeBy: none
+		sourceColumn: SensorId
+
+		annotation SummarizationSetBy = User
+
+	column 'Observed at'
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn
+		lineageTag: 08ad3280-556b-5e03-9018-1194a0f9e646
+		summarizeBy: none
+		sourceColumn: ObservedAt
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = DateTime
+
+	column 'Observed date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: e9adcb24-dcf2-51da-9f5f-148bfb4def0f
+		summarizeBy: none
+		sourceColumn: ObservedDate
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Temperature (C)'
+		dataType: double
+		formatString: 0.0
+		lineageTag: 03f829c6-9efe-59fc-b6ba-dad395d48ca5
+		summarizeBy: none
+		sourceColumn: TemperatureC
+
+		annotation SummarizationSetBy = User
+
+	column 'Relative humidity'
+		dataType: double
+		formatString: 0.0
+		lineageTag: 0b34e02d-a51f-56e5-93ee-631c1ed9ac4b
+		summarizeBy: none
+		sourceColumn: RelativeHumidity
+
+		annotation SummarizationSetBy = User
+
+	column 'Humidity band'
+		dataType: string
+		lineageTag: 5a1ac98a-7e1a-594e-9c07-91fee415fc36
+		summarizeBy: none
+		sourceColumn: HumidityBand
+
+		annotation SummarizationSetBy = User
+
+	partition 'Zone readings' = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.DataSource([driver = "InterSystems IRIS ODBC35", server = Server, port = Port, database = Namespace], [HierarchicalNavigation = true]),
+				    Views = Source{[Name = "CrunchCo_Views", Kind = "Schema"]}[Data],
+				    Data = Views{[Name = "ZoneReading", Kind = "View"]}[Data]
+				in
+				    Data
+
+	annotation PBI_ResultType = Table

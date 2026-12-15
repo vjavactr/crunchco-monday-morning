@@ -1,0 +1,148 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "expiryLots",
+  "position": {
+    "x": 600,
+    "y": 216,
+    "z": 8000,
+    "width": 656,
+    "height": 480,
+    "tabOrder": 8000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Inventory lots"
+                    }
+                  },
+                  "Property": "Product"
+                }
+              },
+              "queryRef": "Inventory lots.Product",
+              "nativeQueryRef": "Product"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Inventory lots"
+                    }
+                  },
+                  "Property": "Zone"
+                }
+              },
+              "queryRef": "Inventory lots.Zone",
+              "nativeQueryRef": "Zone"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Inventory lots"
+                    }
+                  },
+                  "Property": "Expiration date"
+                }
+              },
+              "queryRef": "Inventory lots.Expiration date",
+              "nativeQueryRef": "Expiration date"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Inventory lots"
+                    }
+                  },
+                  "Property": "Days to expiry"
+                }
+              },
+              "queryRef": "Inventory lots.Days to expiry",
+              "nativeQueryRef": "Days to expiry"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Inventory lots"
+                    }
+                  },
+                  "Property": "Expiry status"
+                }
+              },
+              "queryRef": "Inventory lots.Expiry status",
+              "nativeQueryRef": "Expiry status"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Inventory lots"
+                    }
+                  },
+                  "Property": "Available units"
+                }
+              },
+              "queryRef": "Inventory lots.Available units",
+              "nativeQueryRef": "Available units"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Inventory lots"
+                  }
+                },
+                "Property": "Expiration date"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": false
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Lots in FEFO order (first to expire first)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

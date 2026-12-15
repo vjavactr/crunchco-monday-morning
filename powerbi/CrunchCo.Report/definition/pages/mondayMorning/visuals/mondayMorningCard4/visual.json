@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "mondayMorningCard4",
+  "position": {
+    "x": 960,
+    "y": 216,
+    "z": 10000,
+    "width": 296,
+    "height": 104,
+    "tabOrder": 10000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Weather forecast"
+                    }
+                  },
+                  "Property": "Humid hours, next 48 h"
+                }
+              },
+              "queryRef": "Weather forecast.Humid hours, next 48 h",
+              "nativeQueryRef": "Humid hours, next 48 h"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

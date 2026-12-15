@@ -7,7 +7,7 @@ cannot be packed on time, suppliers to chase),
 then shows the SCO Business KPIs behind them: supplier on-time rate, late shipments, store orders
 on time, stock expiring within 3 weeks, humidity. It ingests the warehouse weather over HTTP through
 Interoperability (Open-Meteo, or a bundled container that imitates it for the demo) and raises SCO issues, gives the packing team the next lot to use (FEFO
-REST API), and ships a ready-made SCO Workbench dashboard. Install: `bash scripts/install.sh`, then
+REST API), and ships a ready-made SCO Workbench dashboard and an interactive Power BI report. Install: `bash scripts/install.sh`, then
 open `http://localhost:52773/crunchco/index.html` (user `superuser`, password `SYS`).
 
 > **Status: work in progress.** See [docs/ROADMAP.md](docs/ROADMAP.md).
@@ -20,7 +20,7 @@ open `http://localhost:52773/crunchco/index.html` (user `superuser`, password `S
 |---|---|---|
 | One screen | **Monday Morning page**: today's actions first, then 8 key figures with their status, then one section per topic with a chart and the list to act on; light and dark themes, a table view for every chart. Plus a 14-tile **SCO Workbench dashboard** over the same KPIs and the SCO issues | Business KPI, Analytics Cube, Issue Management, Dashboard |
 | Late suppliers | On-time delivery rate per supplier and per month; one SCO issue per late shipment still in transit; the list of late shipments and unshipped order lines with the baskets they feed and the shippable stock left | Analytics Cube, Business KPI, Issue Management, IRIS REST API |
-| Expiring stock | `GET /api/crunchco/v1/lots/next-expiring?item=...` returns the in-stock lot that expires next, skipping expired lots and lots expiring within 21 days; KPIs for stock expiring soon and expired lots still on the shelves (one SCO issue per lot) | SCO inventory data, IRIS REST API, Business KPI, Issue Management |
+| Expiring stock | `GET /api/crunchco/v1/lots/next-expiring?item=...` returns the in-stock lot that expires next and the zone to pick it from, skipping expired lots and lots expiring within 21 days; `GET /api/crunchco/v1/lots?item=...` lists every lot of the item in that order with its status; KPIs for stock expiring soon and expired lots still on the shelves (one SCO issue per lot) | SCO inventory data, IRIS REST API, Business KPI, Issue Management |
 | Packing plan | Every open store order is planned against stock, the supply on its way (arrival dates corrected by each supplier's average delay) and the bills of materials: the orders that cannot be packed on their ship date and the component that blocks them (one SCO issue per order); the demand plan is projected week by week to tell which components run short, how many to reorder, from which supplier and by when | Analytics Cube, Business KPI, Issue Management, SCO supply chain data |
 | Humidity | Hourly weather and 48 h forecast for the warehouse (Open-Meteo, or the storm and dry scenarios of a weather mock container), turned into a forecast for each warehouse zone by models learnt from the zone sensors with Embedded Python (our own dataset: zones, lot locations, three weeks of sensor readings); the alert names the zone and its lots; KPIs for that humidity now and the humid hours ahead; a HIGH risk raises one SCO issue, closed automatically when the air is dry again; the exposed cookie and candy lots and what to do | Data Integration, Analytics Cube, Business KPI, Issue Management |
 | Store orders | Late store orders not delivered yet, store orders on time, orders shipped with a missing item, revenue by basket | Analytics Cube, Business KPI |
@@ -37,7 +37,7 @@ are the ones Sam would see on that day, whatever the real date is.
 | Windows | Docker Desktop (WSL 2 backend) and Git for Windows; run the scripts in **Git Bash**. If Git Bash does not find `docker`, add Docker's `resources\bin` folder to your PATH. |
 
 All platforms: about 8 GB of free disk space (the SCO image is 5.7 GB), 4 GB of memory for Docker,
-free ports 52773 and 1972 (and 3000 for the optional Workbench), and Internet access during the
+free ports 52773 and 41972 (and 3000 for the optional Workbench), and Internet access during the
 installation (container images, contest dataset). The application itself then runs offline.
 
 No other `sudo` step: on Linux the installer gives the durable data folder `./external` to the
@@ -157,7 +157,7 @@ among those that delivered it, and the date to order by (that week minus the sup
 ### SCO Workbench dashboard
 
 `bash scripts/install-workbench.sh` builds the [SCO Workbench](https://github.com/intersystems-community/sco-workbench)
-(release 1.1.0) and loads [dashboard/workbench-layout.json](dashboard/workbench-layout.json): 12 KPI
+(release 1.1.0) and loads [dashboard/workbench-layout.json](dashboard/workbench-layout.json): 13 KPI
 tiles and the SCO issue list. A click on a KPI tile shows its thresholds and opens its issues.
 
 ![SCO Workbench dashboard](docs/screenshots/workbench-dashboard.png)
@@ -169,8 +169,20 @@ curl -u superuser:SYS "http://localhost:52773/api/crunchco/v1/lots/next-expiring
 ```
 
 Optional parameters: `location` (default `LOC-WARE-001`), `asOf` (`YYYY-MM-DD`), `minDays` (default 21).
-The answer contains the lot, its available quantity and expiry, and how many lots were skipped
-(expired, too soon to ship, out of stock). HTTP 404 means there is no shippable lot.
+The answer contains the lot, the warehouse zone to pick it from, its available quantity and expiry,
+and how many lots were skipped (expired, too soon to ship, out of stock). HTTP 404 means there is no
+shippable lot.
+
+All the lots of the item, in the order to use them, with the same parameters:
+
+```bash
+curl -u superuser:SYS "http://localhost:52773/api/crunchco/v1/lots?item=PART003"
+```
+
+Each lot has its zone, available quantity, days to expiry and status (`shippable`,
+`tooSoonToShip`, `expired`, `noStock`); the lot `next-expiring` returns has `"next": true`.
+PART003 on the as-of date: 8 lots, the first 5 expire before the cutoff (2027-01-01), the next lot
+to pack expires on 2027-01-11 in the packing area.
 
 ### REST API documentation (community idea DPI-I-767)
 
@@ -277,6 +289,46 @@ Management Portal: `http://localhost:52773/csp/sys/%25CSP.Portal.Home.zen?$NAMES
   (one per late shipment) and `CrunchCoExpiredStock` (one per expired lot); the humidity pipeline
   raises `CrunchCoWarehouseHumidityHigh`
 
+### Power BI report
+
+[powerbi](powerbi) holds a Power BI project (PBIP: semantic model in TMDL, report in PBIR, both
+plain text) over eight SQL views of the `CrunchCo_Views` schema. The views apply the rules of the
+cubes and KPIs, against the same as-of date, so the report shows the numbers of the Monday Morning
+page.
+
+| Page | Sam's question | What it shows |
+|---|---|---|
+| Monday Morning | What needs me first? | 8 key figures, open SCO issues by KPI (click a bar to filter the list) and their list |
+| Suppliers | Whom do I call? | On-time rate by supplier, **supplier to call first** (most hours overdue in transit), late shipments still in transit; pick a supplier (slicer or bar) to see only its shipments |
+| Expiry (FEFO) | Which lot do I pack? | Units by product and expiry status; pick a product: its **next lot to pack** (first to expire among the lots still good for 21 days) and its lots in the order to use them |
+| Humidity | Do I protect a zone? | 48 h forecast of the most exposed zone against the 60 and 65 percent thresholds, humid hours ahead, sensor history and model by zone (zone slicer) |
+| Store orders | Which orders slip? | Orders at risk by store, with the component that blocks them and the order value at stake (store slicer) |
+
+To open it, on Windows:
+
+1. Install Power BI Desktop and the 64-bit InterSystems IRIS ODBC driver ("InterSystems IRIS
+   ODBC35", see the [InterSystems driver packages](https://intersystems-community.github.io/iris-driver-distribution/odbc.html)).
+2. Open `powerbi/CrunchCo.pbip` and click **Refresh**.
+3. When Power BI asks for the credentials of the ODBC source, choose **Database** and enter
+   `superuser` / `SYS`.
+
+The report connects to `localhost`, port `41972` (the SQL port published by
+[docker-compose.yml](docker-compose.yml)), namespace `SC`: these are the parameters Server, Port
+and Namespace, under Transform data > Edit parameters.
+
+Any SQL client can use the views (ODBC or JDBC, port 41972, namespace `SC`):
+
+| View | One row per |
+|---|---|
+| `CrunchCo_Views.SupplierShipment` | Supply shipment: hours late and delivery status against the committed arrival |
+| `CrunchCo_Views.InventoryLot` | Stock lot: zone, days to expiry, expiry status, humidity sensitive |
+| `CrunchCo_Views.StoreOrder` | Store order: delivery status, lines shipped without an item, packing plan result |
+| `CrunchCo_Views.ZoneReading` | Hourly sensor reading of a warehouse zone, with its humidity band |
+| `CrunchCo_Views.WeatherForecast` | Weather hour (observed or forecast) with the estimated humidity of the most exposed zone |
+| `CrunchCo_Views.Zone` | Warehouse zone with its fitted model |
+| `CrunchCo_Views.Issue` | SCO issue with its severity band |
+| `CrunchCo_Views.Snapshot` | One row: as-of date and thresholds |
+
 ## How it works
 
 ```
@@ -284,10 +336,10 @@ dataset/*.csv --DataLoader--> SC_Data.* (SCO data model) --Planning.Service--> o
                                  |                                            component outlook
         +---------------+--------+--------+----------------+
         |               |                 |                |
- SupplierDelivery  InventoryExpiry   SalesOrders /    LotFinder --> /v1/lots/next-expiring
+ SupplierDelivery  InventoryExpiry   SalesOrders /    LotFinder --> /v1/lots, /v1/lots/next-expiring
       cube              cube         SalesLines cubes
         |               |                 |
-        +-------- 13 Business KPIs (kpi/*.json) --------+--> SCO Workbench dashboard
+        +-------- 11 Business KPIs (kpi/*.json) --------+--> SCO Workbench dashboard
                         |                               |
                         +--> SCO issues (KPI task)      +--> /v1/briefing --> Monday Morning page
                                                                  ^
@@ -298,6 +350,9 @@ WeatherPollService -> HumidityAlertProcess -> WeatherOperation   |
                          |  HumidityRule: OK / WATCH / HIGH
                          +--> SC.Data.Issue (one open issue per location, closed when dry)
 ```
+
+The `CrunchCo_Views` SQL views read the same tables with the same rules (`CrunchCo.Views.Fn`), for
+the Power BI report or any SQL client.
 
 ## Configuration
 
@@ -323,7 +378,7 @@ docker compose exec -T sco iris session IRIS -U SC < scripts/run-tests.script
 
 | Path | Contents |
 |---|---|
-| `src/CrunchCo` | ObjectScript and Embedded Python sources (API, cubes, interoperability, issues, planning, zone models, page data, REST API documentation, setup) |
+| `src/CrunchCo` | ObjectScript and Embedded Python sources (API, cubes, interoperability, issues, planning, zone models, page data, REST API documentation, SQL views for BI tools, setup) |
 | `tests/CrunchCo` | Unit tests |
 | `web` | Monday Morning page (HTML, CSS, JavaScript, ECharts) and REST API documentation page (Swagger UI) |
 | `dashboard` | SCO Workbench dashboard layout |
@@ -331,6 +386,7 @@ docker compose exec -T sco iris session IRIS -U SC < scripts/run-tests.script
 | `dataset-crunchco` | Our own dataset: warehouse zones, lot locations, humidity sensor readings, and its generator |
 | `weather-mock` | Imitation of the Open-Meteo API: nginx configuration and the two scenarios |
 | `kpi` | Business KPI definitions |
+| `powerbi` | Power BI project (PBIP) over the `CrunchCo_Views` SQL views |
 | `scripts` | Install, IPM install, dataset download, Workbench, KPI deployment and test scripts |
 | `webgateway` | Web Gateway configuration |
 

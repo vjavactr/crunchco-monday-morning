@@ -10,7 +10,9 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
-      - 1972:1972
+      # SQL / ODBC superserver for Power BI. Host port 41972, not 1972, so that it does not collide
+      # with a locally installed IRIS instance; override with CRUNCHCO_SQL_PORT if 41972 is taken.
+      - "${CRUNCHCO_SQL_PORT:-41972}:1972"
     volumes:
       # Durable %SYS (instance data survives container re-creation)
       - ./external:/external

@@ -1,0 +1,170 @@
+table 'Supplier shipments'
+	lineageTag: 83b26f02-32ab-5e56-9d78-db39ed6bda03
+
+	measure Shipments = COUNTROWS('Supplier shipments')
+		formatString: #,0
+		lineageTag: 86596701-11c0-5b4c-8719-e68ae003e4bb
+
+	measure 'On-time shipments' = CALCULATE(COUNTROWS('Supplier shipments'), 'Supplier shipments'[Delivery status] = "On time")
+		formatString: #,0
+		lineageTag: 7e9f9c0e-f3d3-532e-9665-1d9e21e2b367
+
+	measure 'Late shipments' = CALCULATE(COUNTROWS('Supplier shipments'), 'Supplier shipments'[Delivery status] = "Late")
+		formatString: #,0
+		lineageTag: 8c55b8a8-7e6c-5f8b-bb31-a8b4b6f7ab5e
+
+	measure 'Supplier on-time rate' = DIVIDE([On-time shipments], [On-time shipments] + [Late shipments])
+		formatString: 0.0%
+		lineageTag: 0064f132-dd33-5964-afb3-a7d94c2e6ace
+
+	measure 'Late shipments in transit' = CALCULATE(COUNTROWS('Supplier shipments'), 'Supplier shipments'[Delivery status] = "Late", 'Supplier shipments'[Arrived] = "No")
+		formatString: #,0
+		lineageTag: f3fde388-c7f6-5988-b31d-2b13339c11ec
+
+	measure 'Hours overdue in transit' = CALCULATE(SUM('Supplier shipments'[Hours late]), 'Supplier shipments'[Delivery status] = "Late", 'Supplier shipments'[Arrived] = "No")
+		formatString: #,0.0
+		lineageTag: 38f99059-4c43-5b5a-929c-88359192843a
+
+	measure 'Average delay of late shipments (h)' = CALCULATE(AVERAGE('Supplier shipments'[Hours late]), 'Supplier shipments'[Delivery status] = "Late")
+		formatString: #,0.0
+		lineageTag: fd172100-1e31-5d4b-aebe-2e1c760f4d0a
+
+	measure 'Supplier to call first' = VAR t = TOPN(1, FILTER(VALUES('Supplier shipments'[Supplier]), [Hours overdue in transit] > 0), [Hours overdue in transit], DESC) RETURN IF(ISEMPTY(t), "No late shipment", CONCATENATEX(t, 'Supplier shipments'[Supplier], ", "))
+		lineageTag: 4f1aa224-bae6-5081-b7d2-3bcad051d5da
+
+	column 'Shipment id'
+		dataType: string
+		lineageTag: fd8bb303-ac02-5b5a-b682-e19ed564cb5e
+		summarizeBy: none
+		sourceColumn: ShipmentId
+
+		annotation SummarizationSetBy = User
+
+	column 'Supplier id'
+		dataType: string
+		lineageTag: 3d0346f1-37bd-56ed-b374-e9df5fb1bde2
+		summarizeBy: none
+		sourceColumn: SupplierId
+
+		annotation SummarizationSetBy = User
+
+	column Supplier
+		dataType: string
+		lineageTag: 6fca20d7-4c0a-5593-a314-729936cca4f8
+		summarizeBy: none
+		sourceColumn: Supplier
+
+		annotation SummarizationSetBy = User
+
+	column 'Purchase order'
+		dataType: string
+		lineageTag: cc148407-0700-5aab-b533-d414ceaf040f
+		summarizeBy: none
+		sourceColumn: PurchaseOrder
+
+		annotation SummarizationSetBy = User
+
+	column 'Shipment status'
+		dataType: string
+		lineageTag: 3305bd1f-8e03-5e58-a3fb-544d8e4cfd0c
+		summarizeBy: none
+		sourceColumn: ShipmentStatus
+
+		annotation SummarizationSetBy = User
+
+	column 'Transport mode'
+		dataType: string
+		lineageTag: 88e46ac1-717a-5e12-9fcd-761db373ff47
+		summarizeBy: none
+		sourceColumn: TransportMode
+
+		annotation SummarizationSetBy = User
+
+	column 'Requested arrival'
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn
+		lineageTag: 03675a39-d9a3-5542-bad1-1cf5833ae36a
+		summarizeBy: none
+		sourceColumn: RequestedArrival
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = DateTime
+
+	column 'Committed arrival'
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn
+		lineageTag: 03a632bb-f0d3-5dbc-8e61-cf10850977b8
+		summarizeBy: none
+		sourceColumn: CommittedArrival
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = DateTime
+
+	column 'Actual arrival'
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn
+		lineageTag: f3540fc0-7e3e-5806-9ef8-4866ab73f7ff
+		summarizeBy: none
+		sourceColumn: ActualArrival
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = DateTime
+
+	column 'Committed date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 026691a6-4715-5db2-a0ed-8991c3529dee
+		summarizeBy: none
+		sourceColumn: CommittedDate
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Hours late'
+		dataType: double
+		formatString: 0.0
+		lineageTag: 9a17717a-e1dc-54fc-860f-94270f3b3ce6
+		summarizeBy: none
+		sourceColumn: HoursLate
+
+		annotation SummarizationSetBy = User
+
+	column 'Delivery status'
+		dataType: string
+		lineageTag: 2d314b72-a0e2-58d3-9820-026f5cd2921d
+		summarizeBy: none
+		sourceColumn: DeliveryStatus
+
+		annotation SummarizationSetBy = User
+
+	column 'Status vs requested'
+		dataType: string
+		lineageTag: a5b94ad5-4222-5675-b290-75baba0979fb
+		summarizeBy: none
+		sourceColumn: StatusVsRequested
+
+		annotation SummarizationSetBy = User
+
+	column Arrived
+		dataType: string
+		lineageTag: d11da71f-a12f-5ae2-8b5e-867cb94d1a2d
+		summarizeBy: none
+		sourceColumn: Arrived
+
+		annotation SummarizationSetBy = User
+
+	partition 'Supplier shipments' = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.DataSource([driver = "InterSystems IRIS ODBC35", server = Server, port = Port, database = Namespace], [HierarchicalNavigation = true]),
+				    Views = Source{[Name = "CrunchCo_Views", Kind = "Schema"]}[Data],
+				    Data = Views{[Name = "SupplierShipment", Kind = "View"]}[Data]
+				in
+				    Data
+
+	annotation PBI_ResultType = Table

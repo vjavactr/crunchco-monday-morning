@@ -1,0 +1,132 @@
+table Issues
+	lineageTag: bae6b0a6-abe5-5a8d-a042-e0de416a28a2
+
+	measure 'Open issues' = CALCULATE(COUNTROWS(Issues), Issues[Status] = "open")
+		formatString: #,0
+		lineageTag: 2d1f124e-0576-52ce-9fff-874d490f83a9
+
+	column 'Issue id'
+		dataType: string
+		lineageTag: 0598f31d-2887-5379-9f6c-d12ead7c6690
+		summarizeBy: none
+		sourceColumn: IssueId
+
+		annotation SummarizationSetBy = User
+
+	column Status
+		dataType: string
+		lineageTag: 59edc40d-6f0b-53f8-ab81-f4c182009b1b
+		summarizeBy: none
+		sourceColumn: Status
+
+		annotation SummarizationSetBy = User
+
+	column Severity
+		dataType: int64
+		formatString: 0
+		lineageTag: 7eb119e5-9586-5f3f-8cfd-f14ef15f7b70
+		summarizeBy: none
+		sourceColumn: Severity
+
+		annotation SummarizationSetBy = User
+
+	column 'Severity band'
+		dataType: string
+		lineageTag: e90f7eb5-df23-57e3-a810-3aa395edad4c
+		summarizeBy: none
+		sourceColumn: SeverityBand
+
+		annotation SummarizationSetBy = User
+
+	column 'Trigger type'
+		dataType: string
+		lineageTag: 52ab9860-7b7c-5639-b563-6225b26d2c6a
+		summarizeBy: none
+		sourceColumn: TriggerType
+
+		annotation SummarizationSetBy = User
+
+	column 'Triggered by'
+		dataType: string
+		lineageTag: 5ec629d6-df1b-53a1-8272-fff176fe7e98
+		summarizeBy: none
+		sourceColumn: TriggeredBy
+
+		annotation SummarizationSetBy = User
+
+	column 'Impacted type'
+		dataType: string
+		lineageTag: c5bb0bc6-a0f9-5c01-8b7c-171a5e0f78d8
+		summarizeBy: none
+		sourceColumn: ImpactedType
+
+		annotation SummarizationSetBy = User
+
+	column 'Impacted id'
+		dataType: string
+		lineageTag: 86a3d5d6-38d7-5368-a89b-ba6d0d4d2f8d
+		summarizeBy: none
+		sourceColumn: ImpactedId
+
+		annotation SummarizationSetBy = User
+
+	column Description
+		dataType: string
+		lineageTag: d936f22f-0f3f-50da-8418-84660016f650
+		summarizeBy: none
+		sourceColumn: Description
+
+		annotation SummarizationSetBy = User
+
+	column 'Created at'
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn
+		lineageTag: 0d027b63-f6a4-5379-bb85-72c6266af293
+		summarizeBy: none
+		sourceColumn: CreatedAt
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = DateTime
+
+	column 'Created date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 9e3abeec-9044-562a-be5f-1a54a241cfdb
+		summarizeBy: none
+		sourceColumn: CreatedDate
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Closed at'
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn
+		lineageTag: e6e2896e-d57c-57e9-8258-644b7913f301
+		summarizeBy: none
+		sourceColumn: ClosedAt
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = DateTime
+
+	column 'Resolution note'
+		dataType: string
+		lineageTag: c53decc8-a103-5d12-af89-b4eb1856a316
+		summarizeBy: none
+		sourceColumn: ResolutionNote
+
+		annotation SummarizationSetBy = User
+
+	partition Issues = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.DataSource([driver = "InterSystems IRIS ODBC35", server = Server, port = Port, database = Namespace], [HierarchicalNavigation = true]),
+				    Views = Source{[Name = "CrunchCo_Views", Kind = "Schema"]}[Data],
+				    Data = Views{[Name = "Issue", Kind = "View"]}[Data]
+				in
+				    Data
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "storeOrdersCard4",
+  "position": {
+    "x": 738,
+    "y": 96,
+    "z": 6000,
+    "width": 222,
+    "height": 104,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Store orders"
+                    }
+                  },
+                  "Property": "Late orders not delivered"
+                }
+              },
+              "queryRef": "Store orders.Late orders not delivered",
+              "nativeQueryRef": "Late orders not delivered"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

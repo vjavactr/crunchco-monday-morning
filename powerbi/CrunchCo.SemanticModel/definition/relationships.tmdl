@@ -1,0 +1,8 @@
+relationship 7d1f573c-daa5-5b62-ab5c-5dbab0ab9266
+	fromColumn: 'Inventory lots'.'Zone id'
+	toColumn: Zones.'Zone id'
+
+relationship 0fd8bfe0-71e0-558b-8677-abfbc00ac95b
+	fromColumn: 'Zone readings'.'Zone id'
+	toColumn: Zones.'Zone id'
+

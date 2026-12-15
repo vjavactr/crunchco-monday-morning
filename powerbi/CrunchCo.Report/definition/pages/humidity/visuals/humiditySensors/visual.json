@@ -1,0 +1,96 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "humiditySensors",
+  "position": {
+    "x": 656,
+    "y": 216,
+    "z": 8000,
+    "width": 600,
+    "height": 300,
+    "tabOrder": 8000
+  },
+  "visual": {
+    "visualType": "lineChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Zone readings"
+                    }
+                  },
+                  "Property": "Observed at"
+                }
+              },
+              "queryRef": "Zone readings.Observed at",
+              "nativeQueryRef": "Observed at"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Zone readings"
+                    }
+                  },
+                  "Property": "Average humidity (%)"
+                }
+              },
+              "queryRef": "Zone readings.Average humidity (%)",
+              "nativeQueryRef": "Average humidity (%)"
+            }
+          ]
+        },
+        "Series": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Zone readings"
+                    }
+                  },
+                  "Property": "Zone"
+                }
+              },
+              "queryRef": "Zone readings.Zone",
+              "nativeQueryRef": "Zone"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Sensor history by zone: relative humidity (%)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

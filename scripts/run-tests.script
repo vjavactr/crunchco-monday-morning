@@ -8,5 +8,6 @@ do ##class(%UnitTest.Manager).DebugRunTestCase("CrunchCo/Test", "CrunchCo.Test.K
 do ##class(%UnitTest.Manager).DebugRunTestCase("CrunchCo/Test", "CrunchCo.Test.PlanningTest", "/noload/nodelete", "")
 do ##class(%UnitTest.Manager).DebugRunTestCase("CrunchCo/Test", "CrunchCo.Test.ZoneModelTest", "/noload/nodelete", "")
 do ##class(%UnitTest.Manager).DebugRunTestCase("CrunchCo/Test", "CrunchCo.Test.OpenAPITest", "/noload/nodelete", "")
+do ##class(%UnitTest.Manager).DebugRunTestCase("CrunchCo/Test", "CrunchCo.Test.ViewsTest", "/noload/nodelete", "")
 if hadRoot { set ^UnitTestRoot = oldRoot } else { kill ^UnitTestRoot }
 halt

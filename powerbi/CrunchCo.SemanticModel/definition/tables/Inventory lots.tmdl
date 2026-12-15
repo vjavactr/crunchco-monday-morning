@@ -1,0 +1,177 @@
+table 'Inventory lots'
+	lineageTag: 37faca7f-f1a8-51ba-9361-bedde774b7e4
+
+	measure 'Units in stock' = SUM('Inventory lots'[Quantity])
+		formatString: #,0
+		lineageTag: 7c47f801-d93a-53a2-a64a-707e6d821bbe
+
+	measure 'Available units' = SUM('Inventory lots'[Available])
+		formatString: #,0
+		lineageTag: 0603b04f-e333-50f8-aa48-709177484b88
+
+	measure 'Expired lots' = CALCULATE(COUNTROWS('Inventory lots'), 'Inventory lots'[Expiry status] = "Expired")
+		formatString: #,0
+		lineageTag: 745d71f2-e8c2-54c4-b18e-aed4855d2377
+
+	measure 'Units expiring soon (share)' = DIVIDE(CALCULATE([Units in stock], 'Inventory lots'[Expiry status] = "Expiring soon"), [Units in stock])
+		formatString: 0.0%
+		lineageTag: 5eed26d0-b57d-51da-aa9a-dbd9a3f017e7
+
+	measure 'Next lot to pack (FEFO)' = VAR t = TOPN(1, FILTER('Inventory lots', 'Inventory lots'[Expiry status] = "Good" && 'Inventory lots'[Available] > 0), 'Inventory lots'[Expiration date], ASC) RETURN IF(NOT HASONEVALUE('Inventory lots'[Product]), "Pick a product", IF(ISEMPTY(t), "No lot can ship", MAXX(t, 'Inventory lots'[Zone] & ", expires " & FORMAT('Inventory lots'[Expiration date], "yyyy-mm-dd"))))
+		lineageTag: cb6f1499-db92-5888-8570-c49c2cb1513f
+
+	column 'Inventory id'
+		dataType: string
+		lineageTag: 5477407e-0100-559d-81f2-b1e9579c37fa
+		summarizeBy: none
+		sourceColumn: InventoryId
+
+		annotation SummarizationSetBy = User
+
+	column 'Lot number'
+		dataType: string
+		lineageTag: c71feb23-55a0-5da4-8373-4abd1847c2e4
+		summarizeBy: none
+		sourceColumn: LotNumber
+
+		annotation SummarizationSetBy = User
+
+	column 'Product id'
+		dataType: string
+		lineageTag: 60339d5a-ba42-557f-b51d-6860256d4625
+		summarizeBy: none
+		sourceColumn: ProductId
+
+		annotation SummarizationSetBy = User
+
+	column Product
+		dataType: string
+		lineageTag: 71b2ecda-e696-597a-a948-906dc0e1032b
+		summarizeBy: none
+		sourceColumn: Product
+
+		annotation SummarizationSetBy = User
+
+	column Category
+		dataType: string
+		lineageTag: 3ec7af4f-3a5c-535f-8ab5-039ca9b5e2d1
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = User
+
+	column Family
+		dataType: string
+		lineageTag: af54cdf5-4d34-541f-ac84-761c47e6e547
+		summarizeBy: none
+		sourceColumn: Family
+
+		annotation SummarizationSetBy = User
+
+	column 'Site id'
+		dataType: string
+		lineageTag: 0ff8ad81-88af-57a7-b020-26bd39c76e5d
+		summarizeBy: none
+		sourceColumn: SiteId
+
+		annotation SummarizationSetBy = User
+
+	column 'Zone id'
+		dataType: string
+		lineageTag: b316d801-a9ac-5327-a768-ceda32d69a4b
+		summarizeBy: none
+		sourceColumn: ZoneId
+
+		annotation SummarizationSetBy = User
+
+	column Zone
+		dataType: string
+		lineageTag: d170751c-09f7-5ae6-b1d9-ab4be068c7fa
+		summarizeBy: none
+		sourceColumn: Zone
+
+		annotation SummarizationSetBy = User
+
+	column Quantity
+		dataType: double
+		formatString: #,0
+		lineageTag: e4c08b10-98e8-5ea5-a64b-930de6d23e2e
+		summarizeBy: none
+		sourceColumn: Quantity
+
+		annotation SummarizationSetBy = User
+
+	column Reserved
+		dataType: double
+		formatString: #,0
+		lineageTag: aff9bbb8-f129-5ad8-b9bd-092b6314ac11
+		summarizeBy: none
+		sourceColumn: Reserved
+
+		annotation SummarizationSetBy = User
+
+	column Available
+		dataType: double
+		formatString: #,0
+		lineageTag: 0a82aa2e-c397-5ad0-bc2a-da792bca104c
+		summarizeBy: none
+		sourceColumn: Available
+
+		annotation SummarizationSetBy = User
+
+	column 'Inventory value'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: a3c2e674-d985-5c12-a3e4-13032f1a6d4a
+		summarizeBy: none
+		sourceColumn: InventoryValue
+
+		annotation SummarizationSetBy = User
+
+	column 'Expiration date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 06cc1410-4e62-5a4c-bbc4-6083847775d9
+		summarizeBy: none
+		sourceColumn: ExpirationDate
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Days to expiry'
+		dataType: int64
+		formatString: 0
+		lineageTag: 24702e7e-6248-58c7-9923-d097b4d20f6b
+		summarizeBy: none
+		sourceColumn: DaysToExpiry
+
+		annotation SummarizationSetBy = User
+
+	column 'Expiry status'
+		dataType: string
+		lineageTag: 96bc2aea-0e09-5d89-87a1-727f1500ac39
+		summarizeBy: none
+		sourceColumn: ExpiryStatus
+
+		annotation SummarizationSetBy = User
+
+	column 'Humidity sensitive'
+		dataType: string
+		lineageTag: 383b23b1-3762-5c3e-a366-e67f5e4564b0
+		summarizeBy: none
+		sourceColumn: HumiditySensitive
+
+		annotation SummarizationSetBy = User
+
+	partition 'Inventory lots' = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.DataSource([driver = "InterSystems IRIS ODBC35", server = Server, port = Port, database = Namespace], [HierarchicalNavigation = true]),
+				    Views = Source{[Name = "CrunchCo_Views", Kind = "Schema"]}[Data],
+				    Data = Views{[Name = "InventoryLot", Kind = "View"]}[Data]
+				in
+				    Data
+
+	annotation PBI_ResultType = Table

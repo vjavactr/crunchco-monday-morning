@@ -1,0 +1,134 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "suppliersLate",
+  "position": {
+    "x": 600,
+    "y": 216,
+    "z": 8000,
+    "width": 656,
+    "height": 480,
+    "tabOrder": 8000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Supplier shipments"
+                    }
+                  },
+                  "Property": "Supplier"
+                }
+              },
+              "queryRef": "Supplier shipments.Supplier",
+              "nativeQueryRef": "Supplier"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Supplier shipments"
+                    }
+                  },
+                  "Property": "Purchase order"
+                }
+              },
+              "queryRef": "Supplier shipments.Purchase order",
+              "nativeQueryRef": "Purchase order"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Supplier shipments"
+                    }
+                  },
+                  "Property": "Committed arrival"
+                }
+              },
+              "queryRef": "Supplier shipments.Committed arrival",
+              "nativeQueryRef": "Committed arrival"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Supplier shipments"
+                    }
+                  },
+                  "Property": "Shipment status"
+                }
+              },
+              "queryRef": "Supplier shipments.Shipment status",
+              "nativeQueryRef": "Shipment status"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Supplier shipments"
+                    }
+                  },
+                  "Property": "Hours overdue in transit"
+                }
+              },
+              "queryRef": "Supplier shipments.Hours overdue in transit",
+              "nativeQueryRef": "Hours overdue in transit"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Supplier shipments"
+                  }
+                },
+                "Property": "Hours overdue in transit"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": false
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Late shipments still in transit'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

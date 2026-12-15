@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "humidityCard1",
+  "position": {
+    "x": 24,
+    "y": 96,
+    "z": 3000,
+    "width": 301,
+    "height": 104,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Weather forecast"
+                    }
+                  },
+                  "Property": "Humidity now, most exposed zone (%)"
+                }
+              },
+              "queryRef": "Weather forecast.Humidity now, most exposed zone (%)",
+              "nativeQueryRef": "Humidity now, most exposed zone (%)"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

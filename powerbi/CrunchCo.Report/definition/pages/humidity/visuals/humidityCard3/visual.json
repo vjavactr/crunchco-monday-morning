@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "humidityCard3",
+  "position": {
+    "x": 659,
+    "y": 96,
+    "z": 5000,
+    "width": 301,
+    "height": 104,
+    "tabOrder": 5000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Weather forecast"
+                    }
+                  },
+                  "Property": "Outdoor humidity now (%)"
+                }
+              },
+              "queryRef": "Weather forecast.Outdoor humidity now (%)",
+              "nativeQueryRef": "Outdoor humidity now (%)"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

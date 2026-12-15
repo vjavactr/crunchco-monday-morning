@@ -73,12 +73,18 @@ Method TestCrunchCoApi()
     do $$$AssertEquals(tSpec.info.version, "1.0.0")
     set tCount = 0, tIter = tSpec.paths.%GetIterator()
     while tIter.%GetNext() { set tCount = tCount + 1 }
-    do $$$AssertEquals(tCount, 6, "every route of the UrlMap")
+    do $$$AssertEquals(tCount, 7, "every route of the UrlMap")
     set tOp = tSpec.paths.%Get("/v1/lots/next-expiring").get
     do $$$AssertEquals(tOp.parameters.%Get(0).name, "item")
     do $$$AssertTrue(tOp.parameters.%Get(0).required)
     do $$$AssertEquals(tOp.parameters.%Size(), 4)
     for tCode = 200, 400, 404 do $$$AssertTrue(tOp.responses.%IsDefined(tCode), "response "_tCode)
+    set tPath = tSpec.paths.%Get("/v1/lots")
+    do $$$AssertTrue($isobject(tPath), "GET /v1/lots")
+    quit:'$isobject(tPath)
+    set tOp = tPath.get
+    do $$$AssertEquals(tOp.parameters.%Get(0).name, "item")
+    do $$$AssertEquals(tOp.parameters.%Size(), 4)
 }
 
 Method TestSpecFirst()

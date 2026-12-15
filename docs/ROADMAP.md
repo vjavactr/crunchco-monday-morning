@@ -43,7 +43,8 @@ is marked `TODO(spike)` in the code.
       stock figures) + unit tests (7 FEFO + 5 humidity + 2 issue data, all passing)
 - [x] End-to-end test on the dataset, 2026-12-08: PART003 -> lot expiring 2027-01-11 (5 lots too soon);
       PART004 -> 2027-01-04 (1 expired lot of 320 units, 4 too soon); unknown item -> 404; bad parameters -> 400
-- [ ] `GET /v1/lots?item=` (all lots with their status) for the packing team
+- [x] `GET /v1/lots?item=` (2026-12-15): all lots of an item in FEFO order with their zone and status,
+      the next lot flagged (same rule as next-expiring, which now gives the zone too); tests
 - [x] OpenAPI description: built from the dispatch class, see the community idea DPI-I-767 below
 
 ## 3. Humidity alerts - done 2026-12-08
@@ -75,7 +76,7 @@ is marked `TODO(spike)` in the code.
 - [x] Static page app: `ServeFilesTimeout` 0 (IRIS caches static files 1 hour by default); IRIS
       serves them as ISO-8859-1, so the HTML uses entities and the scripts load as UTF-8
 - [ ] Workbench: its renderer gives each supplier its own hue on bar tiles (not ours to change)
-- [ ] Favicon
+- [x] Favicon, logo, banner and social preview (2026-12-14)
 
 ## 5. Monday morning extras - done 2026-12-09
 
@@ -113,7 +114,11 @@ is marked `TODO(spike)` in the code.
 
 ## 6. Submission (code freeze: 2026-12-20 23:59 ET)
 
-- [ ] Clean install test from a fresh clone
+- [x] Clean install test (2026-12-15) from a fresh clone of the working tree, new container, on
+      Windows / Docker Desktop: `install.sh` OK in 2 min 46 s, the 11 KPIs as in development,
+      every endpoint 200, 8 tests classes passed; `install-ipm.sh` OK in 3 min, `zpm test`
+      44 methods / 221 assertions passed
+- [ ] Repeat it from GitHub after the last push
 - [x] Build Your Own Dataset (2026-12-10): `dataset-crunchco` - 4 zones (SCO locations), the zone
       of the 120 lots (`locationNumber`), 2,560 hourly sensor readings; generator in the folder
 - [x] Embedded Python (2026-12-10): `CrunchCo.Warehouse.ZoneModel` fits each zone's response to the
@@ -137,3 +142,18 @@ is marked `TODO(spike)` in the code.
       openexchange.team@intersystems.com for the 20 Developer Cloud credits)
 - [ ] README: remove the "work in progress" banner, fill in the bonus table
 - [ ] Open Exchange listing with the same TL;DR as the README
+
+## 7. Business Intelligence Visualization: Power BI (2026-12-14/15)
+
+- [x] SQL port: the container publishes its superserver on host port 41972 (`CRUNCHCO_SQL_PORT`),
+      not 1972, so that it does not collide with a locally installed IRIS
+- [x] Eight SQL views (`CrunchCo.Views`, schema `CrunchCo_Views`) and SQL functions applying the
+      rules of the cubes and KPIs at the as-of date; the 11 key figures of the briefing come out
+      the same from the views; tests `ViewsTest` (rules, one row per source record, same late
+      shipments as `/v1/supply/late`, same orders at risk as the packing plan)
+- [x] Power BI project in `powerbi/` (PBIP, TMDL + PBIR, ODBC with Server/Port/Namespace
+      parameters): 8 tables, 2 relationships, 30 measures, 5 pages; opens in Power BI Desktop
+- [x] Interactive (bonus rule: "helps Sam make a decision"): slicers by supplier, product, zone and
+      store; decision cards "Supplier to call first" and "Next lot to pack (FEFO)"
+- [ ] First refresh with data (credentials), check every page and the two new measures, fix what needs it
+- [ ] Screenshots (report canvas only) in the README, bonus table row

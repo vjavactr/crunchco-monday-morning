@@ -76,4 +76,40 @@ Method TestNoShippableLot()
     do $$$AssertEquals(tResult.lotsConsidered, 1)
 }
 
+/// GET /v1/lots: every lot in FEFO order with its status, the next lot flagged
+Method TestListsLotsInFefoOrder()
+{
+    set tLots = [].%Push(..Lot("UNDATED", "")).%Push(..Lot("LATER", "2027-02-01")).%Push(..Lot("EXPIRED", "2026-12-01"))
+    do tLots.%Push(..Lot("SOON", "2026-12-24")).%Push(..Lot("EMPTY", "2027-01-05", 5, 5)).%Push(..Lot("NEXT", "2027-01-11"))
+    set tResult = ##class(CrunchCo.Inventory.LotFinder).SortLots(tLots, ..AsOfH(), 21)
+    set tOrder = ""
+    for i = 0:1:tResult.lots.%Size() - 1 { set tOrder = tOrder_$select(i: ",", 1: "")_tResult.lots.%Get(i).lotId }
+    do $$$AssertEquals(tOrder, "EXPIRED,SOON,EMPTY,NEXT,LATER,UNDATED", "by expiration date, undated last")
+    do $$$AssertEquals(tResult.lots.%Get(0).status, "expired")
+    do $$$AssertEquals(tResult.lots.%Get(1).status, "tooSoonToShip")
+    do $$$AssertEquals(tResult.lots.%Get(2).status, "noStock")
+    do $$$AssertEquals(tResult.lots.%Get(3).status, "shippable")
+    do $$$AssertEquals(tResult.lots.%Get(5).%GetTypeOf("expirationDate"), "null")
+    set tNext = ""
+    for i = 0:1:tResult.lots.%Size() - 1 { set:tResult.lots.%Get(i).next tNext = tNext_tResult.lots.%Get(i).lotId }
+    do $$$AssertEquals(tNext, "NEXT", "one lot flagged, the one next-expiring returns")
+    do $$$AssertEquals(tNext, ##class(CrunchCo.Inventory.LotFinder).PickNextLot(tLots, ..AsOfH(), 21).lot.lotId)
+    do $$$AssertEquals(tResult.summary.lots, 6)
+    do $$$AssertEquals(tResult.summary.shippable, 3, "NEXT, LATER and UNDATED")
+    do $$$AssertEquals(tResult.summary.shippableQuantity, 30)
+    do $$$AssertEquals(tResult.summary.expired, 1)
+    do $$$AssertEquals(tResult.summary.tooSoonToShip, 1)
+    do $$$AssertEquals(tResult.summary.noStock, 1)
+}
+
+/// No shippable lot: nothing flagged
+Method TestListWithoutShippableLotFlagsNothing()
+{
+    set tLots = [].%Push(..Lot("SOON", "2026-12-20"))
+    set tResult = ##class(CrunchCo.Inventory.LotFinder).SortLots(tLots, ..AsOfH(), 21)
+    do $$$AssertEquals(tResult.lots.%Size(), 1)
+    do $$$AssertNotTrue(tResult.lots.%Get(0).next)
+    do $$$AssertEquals(tResult.summary.shippable, 0)
+}
+
 }
