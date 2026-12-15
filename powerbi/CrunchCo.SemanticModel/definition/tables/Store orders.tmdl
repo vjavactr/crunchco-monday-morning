@@ -17,15 +17,15 @@ table 'Store orders'
 		formatString: 0.0%
 		lineageTag: 03d6ce9c-2977-559c-a676-8700a0f5aaa0
 
-	measure 'Late orders not delivered' = CALCULATE(COUNTROWS('Store orders'), 'Store orders'[Delivery status] = "Late", ISBLANK('Store orders'[Delivered at]))
+	measure 'Late orders not delivered' = COALESCE(CALCULATE(COUNTROWS('Store orders'), 'Store orders'[Delivery status] = "Late", ISBLANK('Store orders'[Delivered at])), 0)
 		formatString: #,0
 		lineageTag: f91a0d67-ce8b-58dc-bfec-efd0eaa43d82
 
-	measure 'Orders missing items' = CALCULATE(COUNTROWS('Store orders'), 'Store orders'[Missing item lines] > 0)
+	measure 'Orders missing items' = COALESCE(CALCULATE(COUNTROWS('Store orders'), 'Store orders'[Missing item lines] > 0), 0)
 		formatString: #,0
 		lineageTag: b466bb9d-4044-5dbb-a9ba-c59ada4a8735
 
-	measure 'Orders at risk' = CALCULATE(COUNTROWS('Store orders'), 'Store orders'[Packing at risk] = "Yes")
+	measure 'Orders at risk' = VAR n = CALCULATE(COUNTROWS('Store orders'), 'Store orders'[Packing at risk] = "Yes") RETURN IF(ISINSCOPE('Store orders'[Store]), n, COALESCE(n, 0))
 		formatString: #,0
 		lineageTag: ab92f0ae-26c8-595f-a28b-9c5b3721da2a
 
@@ -230,6 +230,14 @@ table 'Store orders'
 		lineageTag: e802e7bd-4a71-5da0-a52f-4a157b35bc6b
 		summarizeBy: none
 		sourceColumn: Blocking
+
+		annotation SummarizationSetBy = User
+
+	column 'Blocking products'
+		dataType: string
+		lineageTag: ec445f2f-af5a-56a7-b57a-3fe16010616b
+		summarizeBy: none
+		sourceColumn: BlockingProducts
 
 		annotation SummarizationSetBy = User
 

@@ -17,12 +17,12 @@ table 'Supplier shipments'
 		formatString: 0.0%
 		lineageTag: 0064f132-dd33-5964-afb3-a7d94c2e6ace
 
-	measure 'Late shipments in transit' = CALCULATE(COUNTROWS('Supplier shipments'), 'Supplier shipments'[Delivery status] = "Late", 'Supplier shipments'[Arrived] = "No")
+	measure 'Late shipments in transit' = VAR n = CALCULATE(COUNTROWS('Supplier shipments'), 'Supplier shipments'[Delivery status] = "Late", 'Supplier shipments'[Arrived] = "No") RETURN IF(ISINSCOPE('Supplier shipments'[Supplier]), n, COALESCE(n, 0))
 		formatString: #,0
 		lineageTag: f3fde388-c7f6-5988-b31d-2b13339c11ec
 
 	measure 'Hours overdue in transit' = CALCULATE(SUM('Supplier shipments'[Hours late]), 'Supplier shipments'[Delivery status] = "Late", 'Supplier shipments'[Arrived] = "No")
-		formatString: #,0.0
+		formatString: #,0
 		lineageTag: 38f99059-4c43-5b5a-929c-88359192843a
 
 	measure 'Average delay of late shipments (h)' = CALCULATE(AVERAGE('Supplier shipments'[Hours late]), 'Supplier shipments'[Delivery status] = "Late")
@@ -61,6 +61,14 @@ table 'Supplier shipments'
 		lineageTag: cc148407-0700-5aab-b533-d414ceaf040f
 		summarizeBy: none
 		sourceColumn: PurchaseOrder
+
+		annotation SummarizationSetBy = User
+
+	column Products
+		dataType: string
+		lineageTag: 139212f0-a9a4-508f-986d-34b02a104fee
+		summarizeBy: none
+		sourceColumn: Products
 
 		annotation SummarizationSetBy = User
 

@@ -140,7 +140,8 @@ is marked `TODO(spike)` in the code.
       closeIssueWithComment without closeTime, DeleteKpiDefinition fails without %response, image keeps
       the IPM 0.10.7 data without its code: IPM in the SC namespace fails with ERROR #5770, no registry), video, articles, survey, online demo (email
       openexchange.team@intersystems.com for the 20 Developer Cloud credits)
-- [ ] README: remove the "work in progress" banner, fill in the bonus table
+- [x] README: "work in progress" banner removed (2026-12-15)
+- [ ] Bonus table: fill in the rows left (IPM after publication, then the bonuses without code)
 - [ ] Open Exchange listing with the same TL;DR as the README
 
 ## 7. Business Intelligence Visualization: Power BI (2026-12-14/15)
@@ -155,5 +156,10 @@ is marked `TODO(spike)` in the code.
       parameters): 8 tables, 2 relationships, 30 measures, 5 pages; opens in Power BI Desktop
 - [x] Interactive (bonus rule: "helps Sam make a decision"): slicers by supplier, product, zone and
       store; decision cards "Supplier to call first" and "Next lot to pack (FEFO)"
-- [ ] First refresh with data (credentials), check every page and the two new measures, fix what needs it
-- [ ] Screenshots (report canvas only) in the README, bonus table row
+- [x] First refresh with data, every page checked with and without a slicer selection; fixes:
+      22 weather readings stored with shifted columns (ODBC error 22018) deleted, valid visual
+      types, unique visual names, wrapped table columns, zone colours shared by the two humidity
+      charts, cards show 0 instead of blank
+- [x] Views: purchase order and products of each supplier shipment, products that block a store
+      order, KPI label of each issue (tests in `ViewsTest`)
+- [x] Screenshots (report canvas only) in the README, bonus table row

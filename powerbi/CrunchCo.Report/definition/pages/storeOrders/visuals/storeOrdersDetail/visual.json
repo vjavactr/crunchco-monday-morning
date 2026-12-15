@@ -79,11 +79,25 @@
                       "Entity": "Store orders"
                     }
                   },
-                  "Property": "Blocking components"
+                  "Property": "Blocking products"
                 }
               },
-              "queryRef": "Store orders.Blocking components",
-              "nativeQueryRef": "Blocking components"
+              "queryRef": "Store orders.Blocking products",
+              "nativeQueryRef": "Blocking products"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Store orders"
+                    }
+                  },
+                  "Property": "Orders at risk"
+                }
+              },
+              "queryRef": "Store orders.Orders at risk",
+              "nativeQueryRef": "Orders at risk"
             },
             {
               "field": {

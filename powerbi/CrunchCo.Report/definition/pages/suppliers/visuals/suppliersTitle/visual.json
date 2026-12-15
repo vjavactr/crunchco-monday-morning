@@ -3,10 +3,10 @@
   "name": "suppliersTitle",
   "position": {
     "x": 24,
-    "y": 12,
+    "y": 0,
     "z": 0,
     "width": 760,
-    "height": 44,
+    "height": 58,
     "tabOrder": 0
   },
   "visual": {
@@ -23,7 +23,7 @@
                     "textStyle": {
                       "fontSize": "20pt",
                       "color": "#191919",
-                      "fontWeight": "bold"
+                      "fontFamily": "'Segoe UI Semibold', wf_segoe-ui_semibold, helvetica, arial, sans-serif"
                     }
                   }
                 ]

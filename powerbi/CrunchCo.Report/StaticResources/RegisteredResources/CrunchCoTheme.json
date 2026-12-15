@@ -19,6 +19,20 @@
   "neutral": "#fbb315",
   "bad": "#dc3c3d",
   "visualStyles": {
+    "*": {
+      "*": {
+        "title": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#191919"
+              }
+            },
+            "fontSize": 12
+          }
+        ]
+      }
+    },
     "lineChart": {
       "*": {
         "lineStyles": [

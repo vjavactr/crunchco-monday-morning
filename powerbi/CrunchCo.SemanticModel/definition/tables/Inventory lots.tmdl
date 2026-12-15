@@ -9,7 +9,7 @@ table 'Inventory lots'
 		formatString: #,0
 		lineageTag: 0603b04f-e333-50f8-aa48-709177484b88
 
-	measure 'Expired lots' = CALCULATE(COUNTROWS('Inventory lots'), 'Inventory lots'[Expiry status] = "Expired")
+	measure 'Expired lots' = COALESCE(CALCULATE(COUNTROWS('Inventory lots'), 'Inventory lots'[Expiry status] = "Expired"), 0)
 		formatString: #,0
 		lineageTag: 745d71f2-e8c2-54c4-b18e-aed4855d2377
 

@@ -54,6 +54,14 @@ table Issues
 
 		annotation SummarizationSetBy = User
 
+	column KPI
+		dataType: string
+		lineageTag: e66cf9e0-d2fa-5e22-8ca3-275ddbc941b9
+		summarizeBy: none
+		sourceColumn: Kpi
+
+		annotation SummarizationSetBy = User
+
 	column 'Impacted type'
 		dataType: string
 		lineageTag: c5bb0bc6-a0f9-5c01-8b7c-171a5e0f78d8

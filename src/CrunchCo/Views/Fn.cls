@@ -67,6 +67,39 @@ ClassMethod HumidityBand(pHumidity As %String) As %String [ SqlName = HumidityBa
     quit $select(pHumidity >= tHigh: "Humid", pHumidity >= tWatch: "Damp", 1: "Normal")
 }
 
+/// Names of a comma-separated list of product ids (the blocking components of the packing plan),
+/// separated by ", "; an unknown id is kept as it is.
+ClassMethod ProductNames(pIds As %String) As %String(MAXLEN = 1000) [ SqlName = ProductNames, SqlProc ]
+{
+    set tOut = ""
+    for i = 1:1:$length(pIds, ",") {
+        set tId = $zstrip($piece(pIds, ",", i), "<>W")
+        continue:tId=""
+        set tName = ..ProductName(tId)
+        set tOut = tOut_$select(tOut = "": "", 1: ", ")_$select(tName = "": tId, 1: tName)
+    }
+    quit tOut
+}
+
+/// Names of the products on the lines of a supply shipment, separated by ", ", "" without lines.
+ClassMethod ShipmentProducts(pShipmentId As %String) As %String(MAXLEN = 1000) [ SqlName = ShipmentProducts, SqlProc ]
+{
+    quit:pShipmentId="" ""
+    set tResult = ##class(%SQL.Statement).%ExecDirect(, "SELECT DISTINCT productId FROM SC_Data.SupplyShipmentLine WHERE supplyShipmentId = ? ORDER BY productId", pShipmentId)
+    quit:tResult.%SQLCODE<0 ""
+    set tIds = ""
+    while tResult.%Next() { set tIds = tIds_$select(tIds = "": "", 1: ",")_tResult.%GetData(1) }
+    quit ..ProductNames(tIds)
+}
+
+/// Name of a product (SC_Data.Product), "" when unknown.
+ClassMethod ProductName(pId As %String) As %String(MAXLEN = 200)
+{
+    set tResult = ##class(%SQL.Statement).%ExecDirect(, "SELECT name FROM SC_Data.Product WHERE uid = ?", pId)
+    quit:((tResult.%SQLCODE < 0) || 'tResult.%Next()) ""
+    quit tResult.%GetData(1)
+}
+
 /// Time of the latest weather observation of a location (the one of the most recent poll), as in
 /// CrunchCo.Weather.Reading.LatestReadings; NULL when the location has none.
 ClassMethod LatestObservedAt(pLocationId As %String) As %TimeStamp [ SqlName = LatestObservedAt, SqlProc ]

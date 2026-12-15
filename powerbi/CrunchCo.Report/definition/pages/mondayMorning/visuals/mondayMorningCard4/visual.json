@@ -3,11 +3,11 @@
   "name": "mondayMorningCard4",
   "position": {
     "x": 960,
-    "y": 216,
-    "z": 10000,
+    "y": 96,
+    "z": 6000,
     "width": 296,
     "height": 104,
-    "tabOrder": 10000
+    "tabOrder": 6000
   },
   "visual": {
     "visualType": "card",
@@ -20,14 +20,14 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Weather forecast"
+                      "Entity": "Inventory lots"
                     }
                   },
-                  "Property": "Humid hours, next 48 h"
+                  "Property": "Units expiring soon (share)"
                 }
               },
-              "queryRef": "Weather forecast.Humid hours, next 48 h",
-              "nativeQueryRef": "Humid hours, next 48 h"
+              "queryRef": "Inventory lots.Units expiring soon (share)",
+              "nativeQueryRef": "Units expiring soon (share)"
             }
           ]
         }

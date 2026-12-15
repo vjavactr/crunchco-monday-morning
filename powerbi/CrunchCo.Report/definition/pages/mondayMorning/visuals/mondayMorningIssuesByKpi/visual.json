@@ -10,7 +10,7 @@
     "tabOrder": 11000
   },
   "visual": {
-    "visualType": "clusteredBarChart",
+    "visualType": "clusteredColumnChart",
     "query": {
       "queryState": {
         "Category": {
@@ -23,11 +23,11 @@
                       "Entity": "Issues"
                     }
                   },
-                  "Property": "Triggered by"
+                  "Property": "KPI"
                 }
               },
-              "queryRef": "Issues.Triggered by",
-              "nativeQueryRef": "Triggered by"
+              "queryRef": "Issues.KPI",
+              "nativeQueryRef": "KPI"
             }
           ]
         },
@@ -99,7 +99,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Open SCO issues by KPI'"
+                  "Value": "'Open SCO issues by KPI (click a column to filter the list)'"
                 }
               }
             }

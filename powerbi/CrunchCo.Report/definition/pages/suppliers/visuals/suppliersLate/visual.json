@@ -37,11 +37,11 @@
                       "Entity": "Supplier shipments"
                     }
                   },
-                  "Property": "Purchase order"
+                  "Property": "Products"
                 }
               },
-              "queryRef": "Supplier shipments.Purchase order",
-              "nativeQueryRef": "Purchase order"
+              "queryRef": "Supplier shipments.Products",
+              "nativeQueryRef": "Products"
             },
             {
               "field": {
@@ -59,17 +59,17 @@
             },
             {
               "field": {
-                "Column": {
+                "Measure": {
                   "Expression": {
                     "SourceRef": {
                       "Entity": "Supplier shipments"
                     }
                   },
-                  "Property": "Shipment status"
+                  "Property": "Late shipments in transit"
                 }
               },
-              "queryRef": "Supplier shipments.Shipment status",
-              "nativeQueryRef": "Shipment status"
+              "queryRef": "Supplier shipments.Late shipments in transit",
+              "nativeQueryRef": "Late shipments in transit"
             },
             {
               "field": {
@@ -108,6 +108,106 @@
       }
     },
     "drillFilterOtherVisuals": true,
+    "objects": {
+      "values": [
+        {
+          "properties": {
+            "wordWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnHeaders": [
+        {
+          "properties": {
+            "wordWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "140D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Supplier shipments.Supplier"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "250D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Supplier shipments.Products"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "105D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Supplier shipments.Committed arrival"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "70D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Supplier shipments.Late shipments in transit"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "70D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Supplier shipments.Hours overdue in transit"
+          }
+        }
+      ]
+    },
     "visualContainerObjects": {
       "title": [
         {

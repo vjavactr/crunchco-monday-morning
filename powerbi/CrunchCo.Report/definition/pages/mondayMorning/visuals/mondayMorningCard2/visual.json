@@ -3,11 +3,11 @@
   "name": "mondayMorningCard2",
   "position": {
     "x": 336,
-    "y": 216,
-    "z": 8000,
+    "y": 96,
+    "z": 4000,
     "width": 296,
     "height": 104,
-    "tabOrder": 8000
+    "tabOrder": 4000
   },
   "visual": {
     "visualType": "card",
@@ -20,14 +20,14 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Store orders"
+                      "Entity": "Supplier shipments"
                     }
                   },
-                  "Property": "Orders at risk"
+                  "Property": "Late shipments in transit"
                 }
               },
-              "queryRef": "Store orders.Orders at risk",
-              "nativeQueryRef": "Orders at risk"
+              "queryRef": "Supplier shipments.Late shipments in transit",
+              "nativeQueryRef": "Late shipments in transit"
             }
           ]
         }

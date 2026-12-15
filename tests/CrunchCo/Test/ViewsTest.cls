@@ -68,6 +68,31 @@ Method TestEveryViewAnswers()
     do $$$AssertEquals(..Scalar("SELECT COUNT(*) FROM CrunchCo_Views.StoreOrder"), ..Scalar("SELECT COUNT(*) FROM SC_Data.SalesOrder"), "one row per store order")
     do $$$AssertEquals(..Scalar("SELECT COUNT(*) FROM CrunchCo_Views.InventoryLot"), ..Scalar("SELECT COUNT(*) FROM SC_Data.ProductInventory"), "one row per lot")
     do $$$AssertEquals(..Scalar("SELECT COUNT(*) FROM CrunchCo_Views.ZoneReading"), ..Scalar("SELECT COUNT(*) FROM CrunchCo_Warehouse.SensorReading"), "one row per sensor reading")
+    do $$$AssertEquals(..Scalar("SELECT COUNT(*) FROM CrunchCo_Views.Issue"), ..Scalar("SELECT COUNT(*) FROM SC_Data.Issue"), "one row per issue (KPI label join)")
+}
+
+Method TestProductNames()
+{
+    set tName = ..Scalar("SELECT name FROM SC_Data.Product WHERE uid = 'PART001'")
+    do $$$AssertTrue(tName '= "", "PART001 is "_tName)
+    do $$$AssertEquals(##class(CrunchCo.Views.Fn).ProductNames("PART001"), tName)
+    do $$$AssertEquals(##class(CrunchCo.Views.Fn).ProductNames("PART001, NO-SUCH-ITEM"), tName_", NO-SUCH-ITEM", "unknown id kept")
+    do $$$AssertEquals(##class(CrunchCo.Views.Fn).ProductNames(""), "")
+}
+
+/// The shipment header has no purchase order in the dataset: the view takes it from the lines
+Method TestShipmentsGetTheirPurchaseOrderAndProducts()
+{
+    set tNoLines = ..Scalar("SELECT COUNT(*) FROM SC_Data.SupplyShipment s WHERE NOT EXISTS (SELECT 1 FROM SC_Data.SupplyShipmentLine l WHERE l.supplyShipmentId = s.uid)")
+    do $$$AssertEquals(..Scalar("SELECT COUNT(*) FROM CrunchCo_Views.SupplierShipment WHERE PurchaseOrder IS NULL OR PurchaseOrder = ''"), tNoLines, "only shipments without lines lack a purchase order")
+    do $$$AssertEquals(..Scalar("SELECT COUNT(*) FROM CrunchCo_Views.SupplierShipment WHERE Products IS NULL OR Products = ''"), tNoLines, "only shipments without lines lack products")
+}
+
+/// Issues raised by a Business KPI show its label
+Method TestIssuesShowTheKpiLabel()
+{
+    set tSQL = "SELECT COUNT(*) FROM CrunchCo_Views.Issue v JOIN SC_Core_Analytics_KPI.KpiDefinition k ON k.name = v.TriggeredBy WHERE v.Kpi <> k.label"
+    do $$$AssertEquals(..Scalar(tSQL), 0)
 }
 
 /// Same late shipments in transit as GET /v1/supply/late (and the KPI CrunchCoLateShipmentsInTransit)
@@ -95,6 +120,9 @@ Method TestOrdersAtRiskMatchThePackingPlan()
     set tPlan = ..Scalar("SELECT COUNT(*) FROM CrunchCo_Planning.OrderRisk WHERE Status IN ('late', 'noSupply')")
     set tView = ..Scalar("SELECT COUNT(*) FROM CrunchCo_Views.StoreOrder WHERE PackingAtRisk = 'Yes'")
     do $$$AssertEquals(tView, tPlan, "orders at risk: view "_tView_", packing plan "_tPlan)
+    set tNamed = ..Scalar("SELECT COUNT(*) FROM CrunchCo_Views.StoreOrder WHERE PackingAtRisk = 'Yes' AND Blocking <> '' AND BlockingProducts <> ''")
+    set tBlocked = ..Scalar("SELECT COUNT(*) FROM CrunchCo_Views.StoreOrder WHERE PackingAtRisk = 'Yes' AND Blocking <> ''")
+    do $$$AssertEquals(tNamed, tBlocked, "every blocking component has its name")
 }
 
 }

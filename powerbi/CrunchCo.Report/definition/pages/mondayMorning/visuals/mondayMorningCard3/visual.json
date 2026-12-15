@@ -3,11 +3,11 @@
   "name": "mondayMorningCard3",
   "position": {
     "x": 648,
-    "y": 216,
-    "z": 9000,
+    "y": 96,
+    "z": 5000,
     "width": 296,
     "height": 104,
-    "tabOrder": 9000
+    "tabOrder": 5000
   },
   "visual": {
     "visualType": "card",
@@ -20,14 +20,14 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Weather forecast"
+                      "Entity": "Inventory lots"
                     }
                   },
-                  "Property": "Humidity now, most exposed zone (%)"
+                  "Property": "Expired lots"
                 }
               },
-              "queryRef": "Weather forecast.Humidity now, most exposed zone (%)",
-              "nativeQueryRef": "Humidity now, most exposed zone (%)"
+              "queryRef": "Inventory lots.Expired lots",
+              "nativeQueryRef": "Expired lots"
             }
           ]
         }

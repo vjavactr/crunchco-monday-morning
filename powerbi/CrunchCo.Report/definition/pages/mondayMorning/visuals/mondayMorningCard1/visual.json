@@ -3,11 +3,11 @@
   "name": "mondayMorningCard1",
   "position": {
     "x": 24,
-    "y": 216,
-    "z": 7000,
+    "y": 96,
+    "z": 3000,
     "width": 296,
     "height": 104,
-    "tabOrder": 7000
+    "tabOrder": 3000
   },
   "visual": {
     "visualType": "card",
@@ -20,14 +20,14 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Store orders"
+                      "Entity": "Supplier shipments"
                     }
                   },
-                  "Property": "Store on-time rate"
+                  "Property": "Supplier on-time rate"
                 }
               },
-              "queryRef": "Store orders.Store on-time rate",
-              "nativeQueryRef": "Store on-time rate"
+              "queryRef": "Supplier shipments.Supplier on-time rate",
+              "nativeQueryRef": "Supplier on-time rate"
             }
           ]
         }
