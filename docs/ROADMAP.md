@@ -118,7 +118,11 @@ is marked `TODO(spike)` in the code.
       Windows / Docker Desktop: `install.sh` OK in 2 min 46 s, the 11 KPIs as in development,
       every endpoint 200, 8 tests classes passed; `install-ipm.sh` OK in 3 min, `zpm test`
       44 methods / 221 assertions passed
-- [ ] Repeat it from GitHub after the last push
+- [x] Repeated from GitHub (2026-12-15, commit `f2f014e`, fresh clone, new containers): `install.sh`
+      OK in 3 min 50 s, same KPIs and actions as in development, dry/storm weather closes and
+      reopens the humidity issue, 49 test methods passed; `install-ipm.sh` OK in 2 min 42 s,
+      `zpm test` 49 methods / 255 assertions; Workbench dashboard loaded (14 tiles); 8 SQL views read
+      through ODBC
 - [x] Build Your Own Dataset (2026-12-10): `dataset-crunchco` - 4 zones (SCO locations), the zone
       of the 120 lots (`locationNumber`), 2,560 hourly sensor readings; generator in the folder
 - [x] Embedded Python (2026-12-10): `CrunchCo.Warehouse.ZoneModel` fits each zone's response to the

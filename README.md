@@ -81,7 +81,26 @@ then runs `CrunchCo.Setup.Installer.Run`, which does everything else from IRIS: 
 contest dataset from its repository, deploys the KPIs through SCO's KPI classes, and so on. The
 package contains no file of the contest dataset.
 
-The SCO image does not include IPM. After `bash scripts/install.sh`:
+The SCO image does not include IPM. Two ways to install the package:
+
+**From the community registry**, the published package alone: on a fresh clone, instead of
+`bash scripts/install.sh`,
+
+```bash
+bash scripts/install.sh --registry
+```
+
+It starts the containers and waits for SCO as `install.sh` does, installs IPM (as below), then runs
+`zpm "install crunchco-monday-morning"`: IPM downloads the package from
+[pm.community.intersystems.com](https://pm.community.intersystems.com/packages/crunchco-monday-morning)
+and runs the installer, which downloads the contest dataset itself. On an SCO that already has IPM,
+the same command in an SCO terminal (`docker compose exec -it sco iris session IRIS -U SC`):
+
+```objectscript
+zpm "install crunchco-monday-morning"
+```
+
+**From this repository**, after `bash scripts/install.sh`:
 
 ```bash
 bash scripts/install-ipm.sh
@@ -92,16 +111,9 @@ It downloads IPM 0.10.11 from its [GitHub releases](https://github.com/intersyst
 community registry (`zpm "enable -community"`), then installs this repository with
 `zpm "load /opt/crunchco -v"` in the `SC` namespace.
 
-From the community registry, once IPM is installed as above, in an SCO terminal
-(`docker compose exec -it sco iris session IRIS -U SC`):
-
-```objectscript
-zpm "install crunchco-monday-morning"
-```
-
 To check the installation:
 
-- `zpm "list"` shows `crunchco-monday-morning 1.0.0` next to SCO's own modules;
+- `zpm "list"` shows `crunchco-monday-morning 1.0.1` next to SCO's own modules;
 - the install log ends with `== Done` and `Activate SUCCESS`;
 - `curl -u superuser:SYS http://localhost:52773/api/crunchco/v1/health` answers `{"status":"ok",...}`;
 - after `zpm "load /opt/crunchco"`, `zpm "crunchco-monday-morning test"` runs the unit tests
@@ -157,6 +169,11 @@ among those that delivered it, and the date to order by (that week minus the sup
 `bash scripts/install-workbench.sh` builds the [SCO Workbench](https://github.com/intersystems-community/sco-workbench)
 (release 1.1.0) and loads [dashboard/workbench-layout.json](dashboard/workbench-layout.json): 13 KPI
 tiles and the SCO issue list. A click on a KPI tile shows its thresholds and opens its issues.
+
+The other menus (Getting Started, Features) are the Workbench's own and show the same SCO data:
+**Business KPI** lists our 11 KPIs, **Issue Management** their issues. Do not use **Load sample
+data** on this instance: it adds another company's sample data to the SCO tables, and every number
+of the page, the KPIs and the plan would change.
 
 ![SCO Workbench dashboard](docs/screenshots/workbench-dashboard.png)
 
@@ -236,8 +253,8 @@ curl -u superuser:SYS "http://localhost:52773/api/crunchco/v1/humidity/status"
 ```
 
 The answer gives the risk level (OK, WATCH or HIGH), the humidity now and over the next 48 hours,
-the open SCO issue, every humidity-sensitive lot exposed (cookies and candy, soonest expiry first)
-and the actions to take.
+the open SCO issue, every humidity-sensitive lot exposed (cookies and candy, most exposed zone first,
+then soonest expiry) and the actions to take.
 
 What spoils cookies is the air of the zone where they wait, not the outdoor air. Our own dataset
 ([dataset-crunchco](dataset-crunchco)) gives the warehouse 4 zones (dock doors, packing area, core

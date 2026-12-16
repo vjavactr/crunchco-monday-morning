@@ -18,18 +18,21 @@
     return e;
   }
   function cssVar(name) { return getComputedStyle(root).getPropertyValue(name).trim(); }
-  function num(n, digits) {
+  // fixed: always show the digits (46.0, not 46), so that the values of a column line up
+  function num(n, digits, fixed) {
     if (n == null || n === '') return '\u2013';
-    return Number(n).toLocaleString('en-US', { maximumFractionDigits: digits == null ? 0 : digits });
+    var d = digits == null ? 0 : digits;
+    return Number(n).toLocaleString('en-US', { minimumFractionDigits: fixed ? d : 0, maximumFractionDigits: d });
   }
-  function pct(n) { return n == null || n === '' ? '\u2013' : num(n, 1) + '%'; }
+  function pct(n) { return n == null || n === '' ? '\u2013' : num(n, 1, true) + '%'; }
   function money(n) {
     if (n == null) return '\u2013';
-    if (n >= 1e6) return '$' + num(n / 1e6, 1) + 'M';
-    if (n >= 1e4) return '$' + num(n / 1e3, 1) + 'K';
+    if (n >= 1e6) return '$' + num(n / 1e6, 1, true) + 'M';
+    if (n >= 1e4) return '$' + num(n / 1e3, 1, true) + 'K';
     return '$' + num(n, 0);
   }
-  function days(n) { return num(n, 1) + ' d'; }
+  function days(n) { return num(n, 1, true) + ' d'; }
+  function celsius(n) { return n == null ? '\u2013' : num(n, 1, true) + ' \u00b0C'; }
   function weekdayTime(ts) {
     // "2026-12-11 07:00:00" (warehouse local time) -> "Fri 07:00", without time zone conversion
     var p = String(ts).split(/[- :]/);
@@ -199,7 +202,7 @@
         { label: 'Zone', value: function (r) { return zoneName[r.zone] || r.zone || '\u2013'; } },
         { label: 'Expires', value: function (r) { return r.expirationDate; } },
         { label: 'Units', num: true, value: function (r) { return num(r.availableQuantity); } }
-      ], lots.slice(0, EXPOSED_SIZE)), lots.length > EXPOSED_SIZE ? 'Soonest expiry first. ' + (lots.length - EXPOSED_SIZE) + ' more lots in GET /api/crunchco/v1/humidity/status.' : 'Soonest expiry first.');
+      ], lots.slice(0, EXPOSED_SIZE)), lots.length > EXPOSED_SIZE ? 'Most exposed zone first, then soonest expiry. ' + (lots.length - EXPOSED_SIZE) + ' more lots in GET /api/crunchco/v1/humidity/status.' : 'Most exposed zone first, then soonest expiry.');
     }
 
     var ex = data.expiredLots;
@@ -340,7 +343,7 @@
         row.appendChild(document.createTextNode(' ' + z.name));
         box.appendChild(row);
       });
-      var extra = 'Outdoors ' + pct(r.relativeHumidity) + (r.temperatureC != null ? ' at ' + num(r.temperatureC, 1) + ' \u00b0C' : '') + (r.precipitationProbability ? ' \u00b7 rain ' + r.precipitationProbability + '%' : '');
+      var extra = 'Outdoors ' + pct(r.relativeHumidity) + (r.temperatureC != null ? ' at ' + celsius(r.temperatureC) : '') + (r.precipitationProbability ? ' \u00b7 rain ' + r.precipitationProbability + '%' : '');
       box.appendChild(el('div', null, extra)).style.color = cssVar('--text-secondary');
       return box;
     };
@@ -404,7 +407,7 @@
     ];
     zones.forEach(function (z) { columns.push({ label: z.name, num: true, value: function (r) { return pct(z.assessment.series[readings.indexOf(r)]); } }); });
     columns.push({ label: 'Outdoors', num: true, value: function (r) { return pct(r.relativeHumidity); } });
-    columns.push({ label: 'Temperature', num: true, value: function (r) { return r.temperatureC == null ? '\u2013' : num(r.temperatureC, 1) + ' \u00b0C'; } });
+    columns.push({ label: 'Temperature', num: true, value: function (r) { return celsius(r.temperatureC); } });
     tableView('humidity', columns, readings);
   }
   function planChart() {

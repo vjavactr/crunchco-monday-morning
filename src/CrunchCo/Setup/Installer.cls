@@ -320,7 +320,12 @@ ClassMethod RegisterProductionItems() As %Status
         // An installation made before the weather mock read a file: drop its settings, use the mock
         do ..RemoveItemSetting("CrunchCo Weather Operation", "Mode")
         do ..RemoveItemSetting("CrunchCo Weather Operation", "ReplayFile")
+        // UpdateProduction commits the open transaction when it starts the jobs of new items. IPM
+        // runs this installer inside a transaction that it commits afterwards: without the caller's
+        // levels back, zpm "install" ends with <COMMAND> *NoTransaction (checked on SCO 1.7.3).
+        set tLevel = $tlevel
         set tSC = ##class(Ens.Director).UpdateProduction()
+        while $tlevel < tLevel { tstart }
     } catch ex {
         set tSC = ex.AsStatus()
     }

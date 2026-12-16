@@ -8,7 +8,8 @@ Class CrunchCo.Weather.Status [ Abstract ]
 /// <li>level and assessment: those of the most exposed zone holding humidity-sensitive lots (the
 /// warehouse itself when it has no zones); level is NO_DATA before the first poll;</li>
 /// <li>zones: every zone, most at risk first (CrunchCo.Warehouse.ZoneRisk), with its hourly series;</li>
-/// <li>exposedLots: the humidity-sensitive lots of the zones at WATCH or HIGH, soonest expiry first;</li>
+/// <li>exposedLots: the humidity-sensitive lots of the zones at WATCH or HIGH, most exposed zone first,
+/// soonest expiry first within a zone;</li>
 /// <li>openIssues: [ { location, uid } ] humidity issues not closed yet.</li>
 /// </ul>
 ClassMethod Get(pLocationId As %String, Output pResult As %DynamicObject) As %Status

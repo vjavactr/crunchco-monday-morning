@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Installs IPM (InterSystems Package Manager) in the running SCO container, then installs this
 # repository with IPM. Run scripts/install.sh first.
+# With --registry (what scripts/install.sh --registry runs): installs the package published on the
+# community registry instead of this repository, with zpm "install crunchco-monday-morning".
 #   1. download the IPM release (pinned version, checked against its SHA-256)
 #   2. install it in %SYS and enable it in every namespace with the community registry
 #      ("enable -community"). The SCO image keeps the data of the IPM that built it but not its
@@ -10,6 +12,14 @@
 # Re-running it is safe: the IPM installer skips a version already installed.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+
+MODULE_CMD='zpm "load /opt/crunchco -v"'
+MODULE_FROM="this repository"
+case "${1:-}" in
+  "") ;;
+  --registry) MODULE_CMD='zpm "install crunchco-monday-morning -v"'; MODULE_FROM="the community registry" ;;
+  *) echo "Usage: bash scripts/install-ipm.sh [--registry]"; exit 1 ;;
+esac
 
 IPM_VERSION="0.10.11"
 IPM_SHA256="9dcb6a893183e70ad4d128921ef356adece9994c0773bef595de541e7e9599a4"
@@ -53,19 +63,18 @@ docker compose exec -T sco sh -c 'rm -f /tmp/crunchco-zpm.xml'
 printf '%s\n' "$output" | grep -a -E 'zpm|ERROR|Installed In|IPM (READY|MISSING)' | grep -a -v -E 'WARNING|RUNNING'
 printf '%s\n' "$output" | grep -a -q "IPM READY" || { echo "IPM could not be installed, see the messages above."; exit 1; }
 
-echo "== Installing crunchco-monday-morning with IPM"
-output=$(iris_script "$SCO_NS" <<'EOF'
-zpm "load /opt/crunchco -v"
+echo "== Installing crunchco-monday-morning with IPM, from $MODULE_FROM"
+output=$( { printf '%s\n' "$MODULE_CMD"; cat <<'EOF'
 zpm "list"
 write !, $select(##class(%IPM.Storage.Module).NameExists("crunchco-monday-morning"): "CRUNCHCO IPM OK", 1: "CRUNCHCO IPM FAILED"), !
 halt
 EOF
-)
+} | iris_script "$SCO_NS")
 printf '%s\n' "$output" | grep -a -v -E '^\s*$|^Node: |^(SC|%SYS)>?\s*$|^(Compiling|Loading file|Load of|Load (started|finished))|rows -> |headers not loaded'
 printf '%s\n' "$output" | grep -a -q "CRUNCHCO IPM OK" || { echo "The IPM installation failed, see the messages above."; exit 1; }
 
 echo
 echo "Done. Check it:"
-echo "  zpm \"list\" (above) shows crunchco-monday-morning 1.0.0"
+echo "  zpm \"list\" (above) shows crunchco-monday-morning 1.0.1"
 echo "  curl -u $SCO_USER:$SCO_PASSWORD $BASE_URL/api/crunchco/v1/health"
 echo "  unit tests: docker compose exec -it sco iris session IRIS -U $SCO_NS, then zpm \"crunchco-monday-morning test\""
