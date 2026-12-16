@@ -134,8 +134,10 @@ is marked `TODO(spike)` in the code.
       `enable -community`, then `zpm "load /opt/crunchco"`; module files (`FileCopy`) copied to
       `<mgr>/crunchco/app`; tested: load, 32 tests through `zpm test`, package (no contest CSV),
       uninstall then install from the package alone (dataset downloaded, all endpoints 200)
-- [ ] IPM: publish on the community registry with the Open Exchange app, then test
-      `zpm "install crunchco-monday-morning"` from the registry
+- [x] IPM: published on the community registry with the Open Exchange app (2026-12-16); 1.0.0
+      installed but `zpm "install"` ended with `<COMMAND> *NoTransaction` (Ens.Director.UpdateProduction
+      commits IPM's transaction when it starts new items), fixed in 1.0.1; `bash scripts/install.sh
+      --registry` on a fresh clone installs 1.0.1 from the registry with no error, same results
 - [x] Community idea DPI-I-767 (2026-12-14): `/api/docs` builds the OpenAPI document of every REST
       application of the namespace from its dispatch class (spec-first: its spec; code-first: UrlMap,
       comments, parameters and status codes from the code), `/crunchco/docs.html` = Swagger UI 5.36.0

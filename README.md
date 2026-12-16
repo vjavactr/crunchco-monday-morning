@@ -427,11 +427,11 @@ docker compose exec -T sco iris session IRIS -U SC < scripts/run-tests.script
 | Business Intelligence Visualization | [powerbi](powerbi): Power BI project (PBIP, plain text) over eight SQL views ([CrunchCo.Views](src/CrunchCo/Views)) that apply the rules of the cubes and KPIs; five pages, one per decision Sam takes on Monday morning (whom to call, which lot to pack, whether to protect a zone, which orders slip), with slicers, cross-filtering and decision cards "Supplier to call first" and "Next lot to pack (FEFO)"; see [Power BI report](#power-bi-report). Tests: [ViewsTest](tests/CrunchCo/Test/ViewsTest.cls) | + |
 | Embedded Python | [CrunchCo.Warehouse.ZoneModel](src/CrunchCo/Warehouse/ZoneModel.cls): Python methods read the sensor history with `iris.sql` and fit, for each zone, how its air follows the outdoor air (`statistics.linear_regression`); the models drive the zone humidity forecasts and alerts. Unit tests: [ZoneModelTest](tests/CrunchCo/Test/ZoneModelTest.cls) | + |
 | Docker Container Usage | [docker-compose.yml](docker-compose.yml) runs SCO, the Web Gateway and the weather mock; [scripts/install.sh](scripts/install.sh) installs everything; see [Installation](#installation) and, to try a warehouse task, [Next lot to pack](#next-lot-to-pack-fefo) | + |
-| IPM Package Deployment | | |
+| IPM Package Deployment | Package [crunchco-monday-morning](https://pm.community.intersystems.com/packages/crunchco-monday-morning) on the community registry, published from [Open Exchange](https://openexchange.intersystems.com/package/crunchco-monday-morning) ([module.xml](module.xml)); on a fresh clone, `bash scripts/install.sh --registry` installs IPM and runs `zpm "install crunchco-monday-morning"`; how to check it: see [Install with IPM](#install-with-ipm) | + |
 | Online Demo | | |
 | Implement InterSystems Community Idea | [DPI-I-767 Automatically Expose Interactive API Documentation](https://ideas.intersystems.com/ideas/DPI-I-767): every REST application of the namespace (ours and SCO's six APIs) gets interactive documentation built from its dispatch class, Swagger UI with Try it out, see [REST API documentation](#rest-api-documentation-community-idea-dpi-i-767); [CrunchCo.REST.OpenAPI](src/CrunchCo/REST/OpenAPI.cls), tests [OpenAPITest](tests/CrunchCo/Test/OpenAPITest.cls) | + |
 | Find a Bug in Supply Chain Orchestrator | | |
-| Complete the Survey | | |
+| Complete the Survey | Supply Chain Orchestrator Contest Participant Questionnaire answered on 2026-12-16 | + |
 | First Article on Developer Community | | |
 | Second Article on Developer Community | | |
 | Video | | |
