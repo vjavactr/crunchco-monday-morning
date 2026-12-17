@@ -10,6 +10,10 @@
 /// <li>the predefined accounts known with the default password SYS get a random one that is never
 /// shown: on a public server, nobody can sign in as an administrator.</li>
 /// </ol>
+/// <p>At startup, Developer Cloud gives every account that has a role the password of the deployment
+/// (shown on its project page; checked with iris-main --password-file, the same mechanism), so
+/// superuser opens with that password and the demo account would no longer open with demo. The
+/// startup routine %ZSTART (<method>InstallStartupHook</method>) gives demo its password back.</p>
 Class CrunchCo.Setup.CloudDemo [ Abstract ]
 {
 
@@ -43,10 +47,50 @@ ClassMethod Run() As %Status
         set tSC = ..CreateDemoAccount()
         quit:$$$ISERR(tSC)
         set tSC = ..LockPredefinedAccounts()
+        quit:$$$ISERR(tSC)
+        set tSC = ..InstallStartupHook()
     } catch ex {
         set tSC = ex.AsStatus()
     }
     quit tSC
+}
+
+/// Writes the startup routine %ZSTART: at each start of the instance (entry point SYSTEM, at the end
+/// of the startup, after the password of the deployment is applied) it calls
+/// <method>ResetDemoAccount</method>. The SCO image has no %ZSTART of its own (checked on 1.7.3).
+ClassMethod InstallStartupHook() As %Status
+{
+    new $namespace
+    set $namespace = "%SYS"
+    write !, "== Startup routine %ZSTART: password of ", ..#DEMOUSER, " restored at each start"
+    set tRoutine = ##class(%Routine).%New("%ZSTART.mac")
+    do tRoutine.Clear()
+    do tRoutine.WriteLine("%ZSTART ; CrunchCo online demo only (Dockerfile, cloud/CloudDemo.cls)")
+    do tRoutine.WriteLine(" quit")
+    do tRoutine.WriteLine("SYSTEM ; each start: the account demo gets its password back (CrunchCo.Setup.CloudDemo)")
+    do tRoutine.WriteLine(" try {")
+    do tRoutine.WriteLine("   new $namespace")
+    do tRoutine.WriteLine("   set $namespace = ""SC""")
+    do tRoutine.WriteLine("   set tSC = ##class(CrunchCo.Setup.CloudDemo).ResetDemoAccount()")
+    do tRoutine.WriteLine("   do ##class(%SYS.System).WriteToConsoleLog(""CrunchCo online demo: account demo ""_$select($system.Status.IsOK(tSC): ""ready"", 1: ""not reset: ""_$system.Status.GetErrorText(tSC)))")
+    do tRoutine.WriteLine(" } catch ex {")
+    do tRoutine.WriteLine("   do ##class(%SYS.System).WriteToConsoleLog(""CrunchCo online demo: account demo not reset: ""_ex.DisplayString())")
+    do tRoutine.WriteLine(" }")
+    do tRoutine.WriteLine(" quit")
+    set tSC = tRoutine.Save()
+    quit:$$$ISERR(tSC) tSC
+    quit tRoutine.Compile("-d")
+}
+
+/// Password demo again, enabled, no change asked (the deployment password replaced it at startup)
+ClassMethod ResetDemoAccount() As %Status
+{
+    new $namespace
+    set $namespace = "%SYS"
+    set tProps("Password") = ..#DEMOPASSWORD
+    set tProps("ChangePassword") = 0
+    set tProps("Enabled") = 1
+    quit ##class(Security.Users).Modify(..#DEMOUSER, .tProps)
 }
 
 /// Points the weather operation to http://localhost:52773/weather-mock and polls at once, then

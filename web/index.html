@@ -124,17 +124,18 @@
       Data from InterSystems Supply Chain Orchestrator. Key figures are SCO Business KPIs; their issues are in SCO Issue Management.
       <span id="generated"></span>
     </footer>
-  </div>
 
-  <div class="signin" id="signin" hidden>
-    <form class="signin-card" id="signin-form">
-      <h2 class="signin-title">Sign in to Supply Chain Orchestrator</h2>
-      <p class="muted">Use your SCO user. The demo instance uses superuser / SYS.</p>
-      <label>User <input name="user" autocomplete="username" required value="superuser"></label>
-      <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
-      <p class="error" id="signin-error" hidden></p>
-      <button type="submit">Sign in</button>
-    </form>
+    <!-- Inside .viz-root: the colors, the theme and the font are defined there -->
+    <div class="signin" id="signin" hidden>
+      <form class="signin-card" id="signin-form">
+        <h2 class="signin-title">Sign in to Supply Chain Orchestrator</h2>
+        <p class="muted">Use your SCO user. The demo instance uses superuser / SYS.</p>
+        <label>User <input name="user" autocomplete="username" required value="superuser"></label>
+        <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+        <p class="error" id="signin-error" hidden></p>
+        <button type="submit">Sign in</button>
+      </form>
+    </div>
   </div>
   <script src="assets/echarts.min.js?v=6.1.0" charset="utf-8"></script>
   <script src="assets/app.js?v=7" charset="utf-8"></script>

@@ -3,7 +3,8 @@
 # One self-contained SCO container: CrunchCo is installed at build time, and the web server built
 # into the SCO image serves the page, the APIs and the weather mock (cloud/httpd-local.conf).
 # Sign in with the read-only demo account (user demo, password demo, cloud/CloudDemo.cls); the
-# predefined accounts get a random password, so the default SYS one does not work here.
+# predefined accounts get a random password, so the default SYS one does not work here. On Developer
+# Cloud, superuser opens with the password of the deployment shown on the project page.
 #
 # For a local install use docker-compose.yml and scripts/install.sh instead. Local test of this image:
 #   docker build -t crunchco-demo . && docker run -d -p 52780:52773 crunchco-demo
