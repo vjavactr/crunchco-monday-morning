@@ -3,7 +3,7 @@
   <Document name="crunchco-monday-morning.ZPM">
     <Module>
       <Name>crunchco-monday-morning</Name>
-      <Version>1.0.1</Version>
+      <Version>1.0.2</Version>
       <Description>CrunchCo Monday Morning for InterSystems Supply Chain Orchestrator: today's actions for the warehouse manager, supplier and store order KPIs, next-expiring lot API, humidity alerts by warehouse zone (zone models fitted with Embedded Python), packing plan and reorder suggestions, SQL views for BI tools (a Power BI report is in the repository). Needs SCO 2026.1 (namespace SC); downloads the contest dataset at install.</Description>
       <Keywords>supply chain orchestrator,SCO,business KPI,analytics cube,issue management,interoperability,embedded python,FEFO,humidity</Keywords>
       <Packaging>module</Packaging>

@@ -75,6 +75,6 @@ printf '%s\n' "$output" | grep -a -q "CRUNCHCO IPM OK" || { echo "The IPM instal
 
 echo
 echo "Done. Check it:"
-echo "  zpm \"list\" (above) shows crunchco-monday-morning 1.0.1"
+echo "  zpm \"list\" (above) shows crunchco-monday-morning 1.0.2"
 echo "  curl -u $SCO_USER:$SCO_PASSWORD $BASE_URL/api/crunchco/v1/health"
 echo "  unit tests: docker compose exec -it sco iris session IRIS -U $SCO_NS, then zpm \"crunchco-monday-morning test\""
