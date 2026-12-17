@@ -1,4 +1,4 @@
-# ![CrunchCo Monday Morning: the warehouse manager's first screen, today's actions, built on InterSystems Supply Chain Orchestrator](docs/images/banner.jpg)
+# ![CrunchCo Monday Morning: the warehouse manager's first screen, today's actions, built on InterSystems Supply Chain Orchestrator](https://raw.githubusercontent.com/vjavactr/crunchco-monday-morning/main/docs/images/banner.jpg)
 
 **TL;DR** - The screen Sam, CrunchCo's warehouse manager, opens on a Monday morning in December.
 Built on InterSystems Supply Chain Orchestrator Community Edition 2026.1-1.7.3, it starts with
@@ -13,7 +13,7 @@ open `http://localhost:52773/crunchco/index.html` (user `superuser`, password `S
 **Online demo:** <https://crunchco-monday-morning.developer.iris-cloud.app/>, user `demo`, password
 `demo` (read only), see [Online demo](#online-demo).
 
-![Monday Morning page](docs/screenshots/monday-morning-light.png)
+![Monday Morning page](https://raw.githubusercontent.com/vjavactr/crunchco-monday-morning/main/docs/screenshots/monday-morning-light.png)
 
 ## What Sam gets
 
@@ -45,9 +45,9 @@ Sign in with user `demo`, password `demo`: a read-only account.
   (Power BI Desktop). See [SCO Workbench dashboard](#sco-workbench-dashboard) and
   [Power BI report](#power-bi-report) for screenshots, or install locally.
 
-The demo is built from [Dockerfile](Dockerfile) on every push: one SCO container, CrunchCo installed
+The demo is built from [Dockerfile](https://github.com/vjavactr/crunchco-monday-morning/blob/main/Dockerfile) on every push: one SCO container, CrunchCo installed
 at build time by the same installer as `scripts/install.sh`, plus the demo settings of
-[cloud/](cloud/) (built-in web server, demo account, weather mock served by the same container).
+[cloud/](https://github.com/vjavactr/crunchco-monday-morning/tree/main/cloud) (built-in web server, demo account, weather mock served by the same container).
 
 ## Prerequisites
 
@@ -97,7 +97,7 @@ Default credentials: user `superuser`, password `SYS`, namespace `SC`. Override 
 
 ### Install with IPM
 
-The application is also an IPM package ([module.xml](module.xml)): IPM compiles the `CrunchCo`
+The application is also an IPM package ([module.xml](https://github.com/vjavactr/crunchco-monday-morning/blob/main/module.xml)): IPM compiles the `CrunchCo`
 classes, copies the files the installer needs (KPI definitions, the page, our warehouse dataset,
 the column map and the checksums of the contest dataset) to `<IRIS manager directory>/crunchco/app/`,
 then runs `CrunchCo.Setup.Installer.Run`, which does everything else from IRIS: it downloads the
@@ -185,12 +185,12 @@ materials) until the end of January: for each component that runs short, the pag
 runs out, the quantity to order (the peak unserved demand), the supplier with the best on-time rate
 among those that delivered it, and the date to order by (that week minus the supplier's lead time).
 
-![Packing plan](docs/screenshots/packing-plan.png)
+![Packing plan](https://raw.githubusercontent.com/vjavactr/crunchco-monday-morning/main/docs/screenshots/packing-plan.png)
 
 ### SCO Workbench dashboard
 
 `bash scripts/install-workbench.sh` builds the [SCO Workbench](https://github.com/intersystems-community/sco-workbench)
-(release 1.1.0) and loads [dashboard/workbench-layout.json](dashboard/workbench-layout.json): 13 KPI
+(release 1.1.0) and loads [dashboard/workbench-layout.json](https://github.com/vjavactr/crunchco-monday-morning/blob/main/dashboard/workbench-layout.json): 13 KPI
 tiles and the SCO issue list. A click on a KPI tile shows its thresholds and opens its issues.
 
 The other menus (Getting Started, Features) are the Workbench's own and show the same SCO data:
@@ -198,7 +198,7 @@ The other menus (Getting Started, Features) are the Workbench's own and show the
 data** on this instance: it adds another company's sample data to the SCO tables, and every number
 of the page, the KPIs and the plan would change.
 
-![SCO Workbench dashboard](docs/screenshots/workbench-dashboard.png)
+![SCO Workbench dashboard](https://raw.githubusercontent.com/vjavactr/crunchco-monday-morning/main/docs/screenshots/workbench-dashboard.png)
 
 ### Next lot to pack (FEFO)
 
@@ -230,7 +230,7 @@ of SCO itself, built from their dispatch classes when the page loads. It impleme
 Community Opportunity idea
 [DPI-I-767 Automatically Expose Interactive API Documentation](https://ideas.intersystems.com/ideas/DPI-I-767).
 
-![REST API documentation](docs/screenshots/api-docs.png)
+![REST API documentation](https://raw.githubusercontent.com/vjavactr/crunchco-monday-morning/main/docs/screenshots/api-docs.png)
 
 - `GET /api/docs/apps` lists the web applications of the namespace that have a dispatch class.
 - `GET /api/docs/openapi.json?app=/api/crunchco` builds the OpenAPI document of one of them each
@@ -246,17 +246,17 @@ Community Opportunity idea
 - The page shows them with Swagger UI 5.36.0, bundled (it works offline and never calls the online
   validator). **Try it out** sends the call with the SCO user of the sign-in page.
 
-![Trying the next-lot API from its documentation](docs/screenshots/api-docs-try-it.png)
+![Trying the next-lot API from its documentation](https://raw.githubusercontent.com/vjavactr/crunchco-monday-morning/main/docs/screenshots/api-docs-try-it.png)
 
 How it helps Sam: the packing stations and the store systems call the CrunchCo API. Their
 developers find the next-lot API documented, with its parameters and answers, and try it with a
 product id, without reading code or waiting for Sam's team. Sam's IT can explore SCO's own data API
 (orders, shipments, inventory) with the same login to connect another tool.
 
-The two classes, [CrunchCo.REST.OpenAPI](src/CrunchCo/REST/OpenAPI.cls) (the documents) and
-[CrunchCo.REST.Docs](src/CrunchCo/REST/Docs.cls) (the `/api/docs` web application), do not depend
-on the rest of the application: with [web/docs.html](web/docs.html) they document the REST
-applications of any namespace. Tests: [OpenAPITest](tests/CrunchCo/Test/OpenAPITest.cls).
+The two classes, [CrunchCo.REST.OpenAPI](https://github.com/vjavactr/crunchco-monday-morning/blob/main/src/CrunchCo/REST/OpenAPI.cls) (the documents) and
+[CrunchCo.REST.Docs](https://github.com/vjavactr/crunchco-monday-morning/blob/main/src/CrunchCo/REST/Docs.cls) (the `/api/docs` web application), do not depend
+on the rest of the application: with [web/docs.html](https://github.com/vjavactr/crunchco-monday-morning/blob/main/web/docs.html) they document the REST
+applications of any namespace. Tests: [OpenAPITest](https://github.com/vjavactr/crunchco-monday-morning/blob/main/tests/CrunchCo/Test/OpenAPITest.cls).
 
 ### Late supply
 
@@ -280,7 +280,7 @@ the open SCO issue, every humidity-sensitive lot exposed (cookies and candy, mos
 then soonest expiry) and the actions to take.
 
 What spoils cookies is the air of the zone where they wait, not the outdoor air. Our own dataset
-([dataset-crunchco](dataset-crunchco)) gives the warehouse 4 zones (dock doors, packing area, core
+([dataset-crunchco](https://github.com/vjavactr/crunchco-monday-morning/tree/main/dataset-crunchco)) gives the warehouse 4 zones (dock doors, packing area, core
 storage, chocolate cool room), the zone of each lot, and three weeks of hourly readings from one
 humidity sensor per zone and a weather station on the roof.
 
@@ -291,7 +291,7 @@ then assessed: its sensor gives the humidity now, its model turns the weather fo
 zone forecast, and the rule alerts above 65 percent (watch above 60). A cold damp winter night is
 fine (95 percent outside, under 60 percent at the docks); a mild wet storm is not.
 
-![Humidity](docs/screenshots/humidity.png)
+![Humidity](https://raw.githubusercontent.com/vjavactr/crunchco-monday-morning/main/docs/screenshots/humidity.png)
 
 Every hour the **CrunchCo Weather Poll** service gets the weather of the warehouse (its
 coordinates come from the SCO location `LOC-WARE-001`). The **CrunchCo Humidity Alert Process**
@@ -302,7 +302,7 @@ through SCO when the air is back to normal.
 
 The weather always comes in over HTTP, in the Open-Meteo forecast format. For the demo, the
 **weather-mock** container of `docker-compose.yml` imitates the Open-Meteo API with two scenarios
-of the as-of day (files in [weather-mock](weather-mock), regenerated by `weather-mock/generate.py`):
+of the as-of day (files in [weather-mock](https://github.com/vjavactr/crunchco-monday-morning/tree/main/weather-mock), regenerated by `weather-mock/generate.py`):
 a mild wet storm (14 humid hours, the default) and dry weather. Switch from an IRIS terminal
 (`docker compose exec sco iris session IRIS -U SC`):
 
@@ -322,14 +322,14 @@ Each call polls at once. The same settings are visible in the Management Portal 
 
 Management Portal: `http://localhost:52773/csp/sys/%25CSP.Portal.Home.zen?$NAMESPACE=SC`
 
-- KPIs: see [kpi/README.md](kpi/README.md)
+- KPIs: see [kpi/README.md](https://github.com/vjavactr/crunchco-monday-morning/blob/main/kpi/README.md)
 - Issues: SCO Issue Management. SCO raises them itself for `CrunchCoLateShipmentsInTransit`
   (one per late shipment) and `CrunchCoExpiredStock` (one per expired lot); the humidity pipeline
   raises `CrunchCoWarehouseHumidityHigh`
 
 ### Power BI report
 
-[powerbi](powerbi) holds a Power BI project (PBIP: semantic model in TMDL, report in PBIR, both
+[powerbi](https://github.com/vjavactr/crunchco-monday-morning/tree/main/powerbi) holds a Power BI project (PBIP: semantic model in TMDL, report in PBIR, both
 plain text) over eight SQL views of the `CrunchCo_Views` schema. The views apply the rules of the
 cubes and KPIs, against the same as-of date, so the report shows the numbers of the Monday Morning
 page.
@@ -342,19 +342,19 @@ page.
 | Humidity | Do I protect a zone? | 48 h forecast of the most exposed zone against the 60 and 65 percent thresholds, humid hours ahead, sensor history and model by zone (zone slicer) |
 | Store orders | Which orders slip? | Orders at risk by store, with the component that blocks them and the order value at stake (store slicer) |
 
-![Power BI report, Monday Morning page](docs/screenshots/powerbi-monday-morning.png)
+![Power BI report, Monday Morning page](https://raw.githubusercontent.com/vjavactr/crunchco-monday-morning/main/docs/screenshots/powerbi-monday-morning.png)
 
 Pick a supplier, and the page shows its on-time rate and its late shipments still in transit,
 with the products they bring and the hours they are overdue:
 
-![Power BI report, Suppliers page with one supplier picked](docs/screenshots/powerbi-suppliers.png)
+![Power BI report, Suppliers page with one supplier picked](https://raw.githubusercontent.com/vjavactr/crunchco-monday-morning/main/docs/screenshots/powerbi-suppliers.png)
 
 Pick a product, and the page names the lot to pack next. Here the five lots that expire first are
 not good for 21 more days, so the next lot is the first good one, in the packing area:
 
-![Power BI report, Expiry page with one product picked](docs/screenshots/powerbi-expiry.png)
+![Power BI report, Expiry page with one product picked](https://raw.githubusercontent.com/vjavactr/crunchco-monday-morning/main/docs/screenshots/powerbi-expiry.png)
 
-![Power BI report, Humidity page](docs/screenshots/powerbi-humidity.png)
+![Power BI report, Humidity page](https://raw.githubusercontent.com/vjavactr/crunchco-monday-morning/main/docs/screenshots/powerbi-humidity.png)
 
 To open it, on Windows:
 
@@ -365,7 +365,7 @@ To open it, on Windows:
    `superuser` / `SYS`.
 
 The report connects to `localhost`, port `41972` (the SQL port published by
-[docker-compose.yml](docker-compose.yml)), namespace `SC`: these are the parameters Server, Port
+[docker-compose.yml](https://github.com/vjavactr/crunchco-monday-morning/blob/main/docker-compose.yml)), namespace `SC`: these are the parameters Server, Port
 and Namespace, under Transform data > Edit parameters.
 
 Any SQL client can use the views (ODBC or JDBC, port 41972, namespace `SC`):
@@ -447,13 +447,13 @@ docker compose exec -T sco iris session IRIS -U SC < scripts/run-tests.script
 
 | Bonus Title | Proof | Added |
 |---|---|---|
-| Build Your Own Dataset | [dataset-crunchco](dataset-crunchco): 4 warehouse zones (also SCO locations), the zone of the 120 lots (`SC_Data.ProductInventory.locationNumber`) and 2,560 hourly humidity sensor readings, generated by [generate.py](dataset-crunchco/generate.py); loaded at install and used by the humidity alerts | + |
-| Business Intelligence Visualization | [powerbi](powerbi): Power BI project (PBIP, plain text) over eight SQL views ([CrunchCo.Views](src/CrunchCo/Views)) that apply the rules of the cubes and KPIs; five pages, one per decision Sam takes on Monday morning (whom to call, which lot to pack, whether to protect a zone, which orders slip), with slicers, cross-filtering and decision cards "Supplier to call first" and "Next lot to pack (FEFO)"; see [Power BI report](#power-bi-report). Tests: [ViewsTest](tests/CrunchCo/Test/ViewsTest.cls) | + |
-| Embedded Python | [CrunchCo.Warehouse.ZoneModel](src/CrunchCo/Warehouse/ZoneModel.cls): Python methods read the sensor history with `iris.sql` and fit, for each zone, how its air follows the outdoor air (`statistics.linear_regression`); the models drive the zone humidity forecasts and alerts. Unit tests: [ZoneModelTest](tests/CrunchCo/Test/ZoneModelTest.cls) | + |
-| Docker Container Usage | [docker-compose.yml](docker-compose.yml) runs SCO, the Web Gateway and the weather mock; [scripts/install.sh](scripts/install.sh) installs everything; see [Installation](#installation) and, to try a warehouse task, [Next lot to pack](#next-lot-to-pack-fefo) | + |
-| IPM Package Deployment | Package [crunchco-monday-morning](https://pm.community.intersystems.com/packages/crunchco-monday-morning) on the community registry, published from [Open Exchange](https://openexchange.intersystems.com/package/crunchco-monday-morning) ([module.xml](module.xml)); on a fresh clone, `bash scripts/install.sh --registry` installs IPM and runs `zpm "install crunchco-monday-morning"`; how to check it: see [Install with IPM](#install-with-ipm) | + |
-| Online Demo | <https://crunchco-monday-morning.developer.iris-cloud.app/> on InterSystems Developer Cloud, user `demo`, password `demo` (read only), built from [Dockerfile](Dockerfile) and [cloud/](cloud/); see [Online demo](#online-demo) | + |
-| Implement InterSystems Community Idea | [DPI-I-767 Automatically Expose Interactive API Documentation](https://ideas.intersystems.com/ideas/DPI-I-767): every REST application of the namespace (ours and SCO's six APIs) gets interactive documentation built from its dispatch class, Swagger UI with Try it out, see [REST API documentation](#rest-api-documentation-community-idea-dpi-i-767); [CrunchCo.REST.OpenAPI](src/CrunchCo/REST/OpenAPI.cls), tests [OpenAPITest](tests/CrunchCo/Test/OpenAPITest.cls) | + |
+| Build Your Own Dataset | [dataset-crunchco](https://github.com/vjavactr/crunchco-monday-morning/tree/main/dataset-crunchco): 4 warehouse zones (also SCO locations), the zone of the 120 lots (`SC_Data.ProductInventory.locationNumber`) and 2,560 hourly humidity sensor readings, generated by [generate.py](https://github.com/vjavactr/crunchco-monday-morning/blob/main/dataset-crunchco/generate.py); loaded at install and used by the humidity alerts | + |
+| Business Intelligence Visualization | [powerbi](https://github.com/vjavactr/crunchco-monday-morning/tree/main/powerbi): Power BI project (PBIP, plain text) over eight SQL views ([CrunchCo.Views](https://github.com/vjavactr/crunchco-monday-morning/tree/main/src/CrunchCo/Views)) that apply the rules of the cubes and KPIs; five pages, one per decision Sam takes on Monday morning (whom to call, which lot to pack, whether to protect a zone, which orders slip), with slicers, cross-filtering and decision cards "Supplier to call first" and "Next lot to pack (FEFO)"; see [Power BI report](#power-bi-report). Tests: [ViewsTest](https://github.com/vjavactr/crunchco-monday-morning/blob/main/tests/CrunchCo/Test/ViewsTest.cls) | + |
+| Embedded Python | [CrunchCo.Warehouse.ZoneModel](https://github.com/vjavactr/crunchco-monday-morning/blob/main/src/CrunchCo/Warehouse/ZoneModel.cls): Python methods read the sensor history with `iris.sql` and fit, for each zone, how its air follows the outdoor air (`statistics.linear_regression`); the models drive the zone humidity forecasts and alerts. Unit tests: [ZoneModelTest](https://github.com/vjavactr/crunchco-monday-morning/blob/main/tests/CrunchCo/Test/ZoneModelTest.cls) | + |
+| Docker Container Usage | [docker-compose.yml](https://github.com/vjavactr/crunchco-monday-morning/blob/main/docker-compose.yml) runs SCO, the Web Gateway and the weather mock; [scripts/install.sh](https://github.com/vjavactr/crunchco-monday-morning/blob/main/scripts/install.sh) installs everything; see [Installation](#installation) and, to try a warehouse task, [Next lot to pack](#next-lot-to-pack-fefo) | + |
+| IPM Package Deployment | Package [crunchco-monday-morning](https://pm.community.intersystems.com/packages/crunchco-monday-morning) on the community registry, published from [Open Exchange](https://openexchange.intersystems.com/package/crunchco-monday-morning) ([module.xml](https://github.com/vjavactr/crunchco-monday-morning/blob/main/module.xml)); on a fresh clone, `bash scripts/install.sh --registry` installs IPM and runs `zpm "install crunchco-monday-morning"`; how to check it: see [Install with IPM](#install-with-ipm) | + |
+| Online Demo | <https://crunchco-monday-morning.developer.iris-cloud.app/> on InterSystems Developer Cloud, user `demo`, password `demo` (read only), built from [Dockerfile](https://github.com/vjavactr/crunchco-monday-morning/blob/main/Dockerfile) and [cloud/](https://github.com/vjavactr/crunchco-monday-morning/tree/main/cloud); see [Online demo](#online-demo) | + |
+| Implement InterSystems Community Idea | [DPI-I-767 Automatically Expose Interactive API Documentation](https://ideas.intersystems.com/ideas/DPI-I-767): every REST application of the namespace (ours and SCO's six APIs) gets interactive documentation built from its dispatch class, Swagger UI with Try it out, see [REST API documentation](#rest-api-documentation-community-idea-dpi-i-767); [CrunchCo.REST.OpenAPI](https://github.com/vjavactr/crunchco-monday-morning/blob/main/src/CrunchCo/REST/OpenAPI.cls), tests [OpenAPITest](https://github.com/vjavactr/crunchco-monday-morning/blob/main/tests/CrunchCo/Test/OpenAPITest.cls) | + |
 | Find a Bug in Supply Chain Orchestrator | Two reports with steps to reproduce: [#89](https://github.com/intersystems-community/sco-bug-reports/issues/89) the cubes key customers, suppliers and carriers by name, so two records with the same name become one member and per-customer or per-supplier KPIs merge them; [#90](https://github.com/intersystems-community/sco-bug-reports/issues/90) `KpiApiImpl.DeleteKpiDefinition` deletes the KPI, then fails with `<UNDEFINED> %response` when called from ObjectScript | + |
 | Complete the Survey | Supply Chain Orchestrator Contest Participant Questionnaire answered on 2026-12-16 | + |
 | First Article on Developer Community | | |
@@ -462,9 +462,9 @@ docker compose exec -T sco iris session IRIS -U SC < scripts/run-tests.script
 
 ## Credits and license
 
-MIT, see [LICENSE](LICENSE). The installer downloads the dataset from
+MIT, see [LICENSE](https://github.com/vjavactr/crunchco-monday-morning/blob/main/LICENSE). The installer downloads the dataset from
 [sc-developer-contest-setup](https://github.com/isc-chlangle/sc-developer-contest-setup); the
 Web Gateway configuration comes from
 [sco-community-setup-example](https://github.com/intersystems-community/sco-community-setup-example),
 both MIT licensed. The page uses [Apache ECharts](https://echarts.apache.org) 6.1.0 (Apache License
-2.0). See [NOTICE.md](NOTICE.md).
+2.0). See [NOTICE.md](https://github.com/vjavactr/crunchco-monday-morning/blob/main/NOTICE.md).
