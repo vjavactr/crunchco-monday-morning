@@ -22,7 +22,8 @@ Parameter MAXDEPTH = 5;
 
 /// The enabled REST applications (web applications with a dispatch class) of the current
 /// namespace: name, dispatchClass, kind (spec-first or code-first), title.
-/// Reading the web applications needs access to %SYS.
+/// Reading the web applications needs %All; other users get the list of the last read
+/// (<method>ListWebApplications</method>).
 ClassMethod Applications(Output pApps As %DynamicArray) As %Status
 {
     set tSC = $$$OK, pApps = []
@@ -43,8 +44,24 @@ ClassMethod Applications(Output pApps As %DynamicArray) As %Status
     quit tSC
 }
 
-/// Web applications of a namespace that have a dispatch class, read in %SYS.
+/// Web applications of a namespace that have a dispatch class. Reading them in %SYS needs %All
+/// (Security.Applications is stored in the security database), so every successful read is kept in
+/// ^CrunchCo.Docs("apps", namespace), and a user who cannot read them gets that saved list. The
+/// installer reads them once (CrunchCo.Setup.Installer), so the list is there for every user.
 ClassMethod ListWebApplications(pNamespace As %String, Output pList As %DynamicArray) As %Status [ Private ]
+{
+    set tKey = $zconvert(pNamespace, "U")
+    set tSC = ..ReadWebApplications(pNamespace, .pList)
+    if $$$ISOK(tSC) {
+        set ^CrunchCo.Docs("apps", tKey) = pList.%ToJSON()
+    } elseif $data(^CrunchCo.Docs("apps", tKey), tJSON) {
+        set pList = ##class(%DynamicArray).%FromJSON(tJSON), tSC = $$$OK
+    }
+    quit tSC
+}
+
+/// Web applications of a namespace that have a dispatch class, read in %SYS.
+ClassMethod ReadWebApplications(pNamespace As %String, Output pList As %DynamicArray) As %Status [ Private ]
 {
     set tSC = $$$OK, pList = []
     try {
@@ -55,9 +72,12 @@ ClassMethod ListWebApplications(pNamespace As %String, Output pList As %DynamicA
             set tSC = $$$ERROR($$$SQLError, tRS.%SQLCODE, tRS.%Message)
             quit
         }
-        while tRS.%Next() {
+        while tRS.%Next(.tSC) {
             do pList.%Push({ "name": (tRS.Name), "dispatchClass": (tRS.DispatchClass), "description": (tRS.Description) })
         }
+        quit:$$$ISERR(tSC)
+        // A row that cannot be read (<PROTECT> on the security database) ends the loop with an error
+        if tRS.%SQLCODE < 0 set tSC = $$$ERROR($$$SQLError, tRS.%SQLCODE, tRS.%Message)
     } catch tEx {
         set tSC = tEx.AsStatus()
     }

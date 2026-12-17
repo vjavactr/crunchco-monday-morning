@@ -1,0 +1,12 @@
+# Build context of the online demo image (Dockerfile): only what the installer reads.
+# The contest dataset CSVs are left out on purpose: the installer downloads them (pinned commit,
+# checked against dataset/SHA256SUMS), as on a fresh clone.
+*
+!src/
+!dataset/SHA256SUMS
+!dataset/column-map.json
+!dataset-crunchco/
+!kpi/
+!web/
+!weather-mock/
+!cloud/

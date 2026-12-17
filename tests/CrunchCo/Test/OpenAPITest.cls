@@ -87,6 +87,19 @@ Method TestCrunchCoApi()
     do $$$AssertEquals(tOp.parameters.%Size(), 4)
 }
 
+Method TestSavedApplicationList()
+{
+    // The tests run with %All: the read succeeds and is saved for users who cannot read %SYS
+    set tSC = ##class(CrunchCo.REST.OpenAPI).Applications(.tApps)
+    do $$$AssertStatusOK(tSC)
+    quit:$$$ISERR(tSC)
+    set tFound = 0, tIter = tApps.%GetIterator()
+    while tIter.%GetNext(, .tApp) { set:tApp.name="/api/crunchco" tFound = 1 }
+    do $$$AssertTrue(tFound, "/api/crunchco is a REST application of the namespace")
+    set tSaved = ##class(%DynamicArray).%FromJSON($get(^CrunchCo.Docs("apps", $zconvert($namespace, "U")), "[]"))
+    do $$$AssertEquals(tSaved.%Size(), tApps.%Size(), "list saved in ^CrunchCo.Docs")
+}
+
 Method TestSpecFirst()
 {
     // SCO's data API is spec-first: its own specification, served at the web application

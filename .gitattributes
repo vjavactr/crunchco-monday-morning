@@ -5,3 +5,5 @@
 *.cls    text eol=lf
 *.csv    text eol=lf
 SHA256SUMS text eol=lf
+Dockerfile text eol=lf
+*.conf   text eol=lf

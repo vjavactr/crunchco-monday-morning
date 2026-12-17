@@ -73,6 +73,10 @@ ClassMethod Run(pRoot As %String = "/opt/crunchco") As %Status
         quit:$$$ISERR(tSC)
         set tSC = ..EnsureStaticApp(..#UIAPP, pRoot_"/web/", "CrunchCo Monday Morning page (static files, the page signs in to the API)")
         quit:$$$ISERR(tSC)
+        // Read once as an administrator: users without %All get this list (CrunchCo.REST.OpenAPI)
+        set tSC = ##class(CrunchCo.REST.OpenAPI).Applications(.tApps)
+        quit:$$$ISERR(tSC)
+        write !, "  ", tApps.%Size(), " REST applications listed for the documentation page"
 
         write !, "== Interoperability"
         set tSC = ..RegisterProductionItems()

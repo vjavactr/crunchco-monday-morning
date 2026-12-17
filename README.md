@@ -418,6 +418,7 @@ docker compose exec -T sco iris session IRIS -U SC < scripts/run-tests.script
 | `powerbi` | Power BI project (PBIP) over the `CrunchCo_Views` SQL views |
 | `scripts` | Install, IPM install, dataset download, Workbench, KPI deployment and test scripts |
 | `webgateway` | Web Gateway configuration |
+| `Dockerfile`, `cloud` | Online demo image for InterSystems Developer Cloud: one SCO container, installed at build time, read-only `demo` account |
 
 ## Bonus table
 
