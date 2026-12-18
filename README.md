@@ -13,6 +13,9 @@ open `http://localhost:52773/crunchco/index.html` (user `superuser`, password `S
 **Online demo:** <https://crunchco-monday-morning-demo.developer.iris-cloud.app/>, user `demo`, password
 `demo` (read only), see [Online demo](#online-demo).
 
+**Video:** <https://youtu.be/ZGS0b_Vtdlg>, Sam's Monday morning in 4 minutes 20 (English voice-over and
+captions).
+
 ![Monday Morning page](https://raw.githubusercontent.com/vjavactr/crunchco-monday-morning/main/docs/screenshots/monday-morning.png)
 
 ## What Sam gets
@@ -495,9 +498,9 @@ docker compose exec -T sco iris session IRIS -U SC < scripts/run-tests.script
 | Implement InterSystems Community Idea | [DPI-I-767 Automatically Expose Interactive API Documentation](https://ideas.intersystems.com/ideas/DPI-I-767): every REST application of the namespace (ours and SCO's six APIs) gets interactive documentation built from its dispatch class, Swagger UI with Try it out, see [REST API documentation](#rest-api-documentation-community-idea-dpi-i-767); [CrunchCo.REST.OpenAPI](https://github.com/vjavactr/crunchco-monday-morning/blob/main/src/CrunchCo/REST/OpenAPI.cls), tests [OpenAPITest](https://github.com/vjavactr/crunchco-monday-morning/blob/main/tests/CrunchCo/Test/OpenAPITest.cls) | + |
 | Find a Bug in Supply Chain Orchestrator | Two reports with steps to reproduce: [#89](https://github.com/intersystems-community/sco-bug-reports/issues/89) the cubes key customers, suppliers and carriers by name, so two records with the same name become one member and per-customer or per-supplier KPIs merge them; [#90](https://github.com/intersystems-community/sco-bug-reports/issues/90) `KpiApiImpl.DeleteKpiDefinition` deletes the KPI, then fails with `<UNDEFINED> %response` when called from ObjectScript | + |
 | Complete the Survey | Supply Chain Orchestrator Contest Participant Questionnaire answered on 2026-12-16 | + |
-| First Article on Developer Community | | |
+| First Article on Developer Community | [CrunchCo Monday Morning: Sam's first screen on InterSystems Supply Chain Orchestrator, from KPIs to today's actions](https://community.intersystems.com/post/crunchco-monday-morning-sams-first-screen-intersystems-supply-chain-orchestrator-kpis-todays): what Sam sees first, how the app uses SCO (data model, cubes and Business KPIs, Issue Management, data API, Interoperability, Workbench), the zone humidity models fitted with Embedded Python, the FEFO API and the supplier comparison | + |
 | Second Article on Developer Community | | |
-| Video | | |
+| Video | [CrunchCo Monday Morning](https://youtu.be/ZGS0b_Vtdlg) on YouTube, 4 min 20, English voice-over and captions: Sam's Monday morning through the page (today's actions, humidity by zone, packing plan, next lot to pack, stock levels, supplier options, SCO issues, themes), the interactive API documentation and the CrunchCo items in SCO's production and Workbench | + |
 
 ## Credits and license
 
