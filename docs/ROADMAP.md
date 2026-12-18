@@ -138,10 +138,11 @@ is marked `TODO(spike)` in the code.
       installed but `zpm "install"` ended with `<COMMAND> *NoTransaction` (Ens.Director.UpdateProduction
       commits IPM's transaction when it starts new items), fixed in 1.0.1; `bash scripts/install.sh
       --registry` on a fresh clone installs 1.0.1 from the registry with no error, same results
-- [ ] IPM 1.0.2 (2026-12-17): the sign-in box of the page was outside the element that holds the
+- [x] IPM 1.0.2 (2026-12-17): the sign-in box of the page was outside the element that holds the
       colors and the font (unreadable), the API documentation listed no application to a user
-      without %All (now the list saved at install); to publish with "Add new release" on Open
-      Exchange (saving the app with 1.0.1 still in `module.xml` fails with "already published")
+      without %All (now the list saved at install); published with "Add new release" on Open
+      Exchange (saving the app with 1.0.1 still in `module.xml` fails with "already published");
+      `bash scripts/install.sh --registry` on a fresh clone installs 1.0.2 with no error (258 s)
 - [x] Community idea DPI-I-767 (2026-12-14): `/api/docs` builds the OpenAPI document of every REST
       application of the namespace from its dispatch class (spec-first: its spec; code-first: UrlMap,
       comments, parameters and status codes from the code), `/crunchco/docs.html` = Swagger UI 5.36.0

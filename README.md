@@ -10,7 +10,7 @@ Interoperability (Open-Meteo, or a bundled container that imitates it for the de
 REST API), and ships a ready-made SCO Workbench dashboard and an interactive Power BI report. Install: `bash scripts/install.sh`, then
 open `http://localhost:52773/crunchco/index.html` (user `superuser`, password `SYS`).
 
-**Online demo:** <https://crunchco-monday-morning.developer.iris-cloud.app/>, user `demo`, password
+**Online demo:** <https://crunchco-monday-morning-demo.developer.iris-cloud.app/>, user `demo`, password
 `demo` (read only), see [Online demo](#online-demo).
 
 ![Monday Morning page](https://raw.githubusercontent.com/vjavactr/crunchco-monday-morning/main/docs/screenshots/monday-morning-light.png)
@@ -31,7 +31,7 @@ are the ones Sam would see on that day, whatever the real date is.
 
 ## Online demo
 
-<https://crunchco-monday-morning.developer.iris-cloud.app/>, hosted on InterSystems Developer Cloud.
+<https://crunchco-monday-morning-demo.developer.iris-cloud.app/>, hosted on InterSystems Developer Cloud.
 Sign in with user `demo`, password `demo`: a read-only account.
 
 - The link opens the Monday Morning page, with the same data and scenario as a local install (as-of
@@ -45,7 +45,7 @@ Sign in with user `demo`, password `demo`: a read-only account.
   (Power BI Desktop). See [SCO Workbench dashboard](#sco-workbench-dashboard) and
   [Power BI report](#power-bi-report) for screenshots, or install locally.
 
-The demo is built from [Dockerfile](https://github.com/vjavactr/crunchco-monday-morning/blob/main/Dockerfile) on every push: one SCO container, CrunchCo installed
+The demo is built from [Dockerfile](https://github.com/vjavactr/crunchco-monday-morning/blob/main/Dockerfile): one SCO container, CrunchCo installed
 at build time by the same installer as `scripts/install.sh`, plus the demo settings of
 [cloud/](https://github.com/vjavactr/crunchco-monday-morning/tree/main/cloud) (built-in web server, demo account, weather mock served by the same container).
 
@@ -452,7 +452,7 @@ docker compose exec -T sco iris session IRIS -U SC < scripts/run-tests.script
 | Embedded Python | [CrunchCo.Warehouse.ZoneModel](https://github.com/vjavactr/crunchco-monday-morning/blob/main/src/CrunchCo/Warehouse/ZoneModel.cls): Python methods read the sensor history with `iris.sql` and fit, for each zone, how its air follows the outdoor air (`statistics.linear_regression`); the models drive the zone humidity forecasts and alerts. Unit tests: [ZoneModelTest](https://github.com/vjavactr/crunchco-monday-morning/blob/main/tests/CrunchCo/Test/ZoneModelTest.cls) | + |
 | Docker Container Usage | [docker-compose.yml](https://github.com/vjavactr/crunchco-monday-morning/blob/main/docker-compose.yml) runs SCO, the Web Gateway and the weather mock; [scripts/install.sh](https://github.com/vjavactr/crunchco-monday-morning/blob/main/scripts/install.sh) installs everything; see [Installation](#installation) and, to try a warehouse task, [Next lot to pack](#next-lot-to-pack-fefo) | + |
 | IPM Package Deployment | Package [crunchco-monday-morning](https://pm.community.intersystems.com/packages/crunchco-monday-morning) on the community registry, published from [Open Exchange](https://openexchange.intersystems.com/package/crunchco-monday-morning) ([module.xml](https://github.com/vjavactr/crunchco-monday-morning/blob/main/module.xml)); on a fresh clone, `bash scripts/install.sh --registry` installs IPM and runs `zpm "install crunchco-monday-morning"`; how to check it: see [Install with IPM](#install-with-ipm) | + |
-| Online Demo | <https://crunchco-monday-morning.developer.iris-cloud.app/> on InterSystems Developer Cloud, user `demo`, password `demo` (read only), built from [Dockerfile](https://github.com/vjavactr/crunchco-monday-morning/blob/main/Dockerfile) and [cloud/](https://github.com/vjavactr/crunchco-monday-morning/tree/main/cloud); see [Online demo](#online-demo) | + |
+| Online Demo | <https://crunchco-monday-morning-demo.developer.iris-cloud.app/> on InterSystems Developer Cloud, user `demo`, password `demo` (read only), built from [Dockerfile](https://github.com/vjavactr/crunchco-monday-morning/blob/main/Dockerfile) and [cloud/](https://github.com/vjavactr/crunchco-monday-morning/tree/main/cloud); see [Online demo](#online-demo) | + |
 | Implement InterSystems Community Idea | [DPI-I-767 Automatically Expose Interactive API Documentation](https://ideas.intersystems.com/ideas/DPI-I-767): every REST application of the namespace (ours and SCO's six APIs) gets interactive documentation built from its dispatch class, Swagger UI with Try it out, see [REST API documentation](#rest-api-documentation-community-idea-dpi-i-767); [CrunchCo.REST.OpenAPI](https://github.com/vjavactr/crunchco-monday-morning/blob/main/src/CrunchCo/REST/OpenAPI.cls), tests [OpenAPITest](https://github.com/vjavactr/crunchco-monday-morning/blob/main/tests/CrunchCo/Test/OpenAPITest.cls) | + |
 | Find a Bug in Supply Chain Orchestrator | Two reports with steps to reproduce: [#89](https://github.com/intersystems-community/sco-bug-reports/issues/89) the cubes key customers, suppliers and carriers by name, so two records with the same name become one member and per-customer or per-supplier KPIs merge them; [#90](https://github.com/intersystems-community/sco-bug-reports/issues/90) `KpiApiImpl.DeleteKpiDefinition` deletes the KPI, then fails with `<UNDEFINED> %response` when called from ObjectScript | + |
 | Complete the Survey | Supply Chain Orchestrator Contest Participant Questionnaire answered on 2026-12-16 | + |
