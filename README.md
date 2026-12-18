@@ -136,7 +136,7 @@ community registry (`zpm "enable -community"`), then installs this repository wi
 
 To check the installation:
 
-- `zpm "list"` shows `crunchco-monday-morning 1.0.2` next to SCO's own modules;
+- `zpm "list"` shows `crunchco-monday-morning 1.0.3` next to SCO's own modules;
 - the install log ends with `== Done` and `Activate SUCCESS`;
 - `curl -u superuser:SYS http://localhost:52773/api/crunchco/v1/health` answers `{"status":"ok",...}`;
 - after `zpm "load /opt/crunchco"`, `zpm "crunchco-monday-morning test"` runs the unit tests

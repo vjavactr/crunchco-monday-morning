@@ -164,6 +164,8 @@ is marked `TODO(spike)` in the code.
       logo blue #176dd4 and orange #f16b29, validated for color-blind separation on white; default),
       Light, Dark, Holiday (pine green, cranberry and gold around the data); the status colors
       never change
+- [ ] IPM 1.0.3 (2026-12-18): the package with the new page, the stock levels, the supplier options
+      and the FEFO fix; to publish with "Add new release" on Open Exchange, then test from the registry
 - [x] Community idea DPI-I-767 (2026-12-14): `/api/docs` builds the OpenAPI document of every REST
       application of the namespace from its dispatch class (spec-first: its spec; code-first: UrlMap,
       comments, parameters and status codes from the code), `/crunchco/docs.html` = Swagger UI 5.36.0
