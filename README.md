@@ -13,16 +13,16 @@ open `http://localhost:52773/crunchco/index.html` (user `superuser`, password `S
 **Online demo:** <https://crunchco-monday-morning-demo.developer.iris-cloud.app/>, user `demo`, password
 `demo` (read only), see [Online demo](#online-demo).
 
-![Monday Morning page](https://raw.githubusercontent.com/vjavactr/crunchco-monday-morning/main/docs/screenshots/monday-morning-light.png)
+![Monday Morning page](https://raw.githubusercontent.com/vjavactr/crunchco-monday-morning/main/docs/screenshots/monday-morning.png)
 
 ## What Sam gets
 
 | Problem | What the app does | SCO features |
 |---|---|---|
-| One screen | **Monday Morning page**: today's actions first, then 8 key figures with their status, then one section per topic with a chart and the list to act on; light and dark themes, a table view for every chart. Plus a 14-tile **SCO Workbench dashboard** over the same KPIs and the SCO issues | Business KPI, Analytics Cube, Issue Management, Dashboard |
+| One screen | **Monday Morning page**: the morning in one sentence and the 8 key figures at the top, a menu to the sections with the actions left in each, today's actions to tick off and print, then one section per topic with a chart and the list to act on, the next lot to pack on demand, and the open SCO issues with what each one is about; four themes (CrunchCo, the logo colors, by default; Light; Dark; Holiday), a table view for every chart. Plus a 14-tile **SCO Workbench dashboard** over the same KPIs and the SCO issues | Business KPI, Analytics Cube, Issue Management, Dashboard |
 | Late suppliers | On-time delivery rate per supplier and per month; one SCO issue per late shipment still in transit; the list of late shipments and unshipped order lines with the baskets they feed and the shippable stock left | Analytics Cube, Business KPI, Issue Management, IRIS REST API |
-| Expiring stock | `GET /api/crunchco/v1/lots/next-expiring?item=...` returns the in-stock lot that expires next and the zone to pick it from, skipping expired lots and lots expiring within 21 days; `GET /api/crunchco/v1/lots?item=...` lists every lot of the item in that order with its status; KPIs for stock expiring soon and expired lots still on the shelves (one SCO issue per lot) | SCO inventory data, IRIS REST API, Business KPI, Issue Management |
-| Packing plan | Every open store order is planned against stock, the supply on its way (arrival dates corrected by each supplier's average delay) and the bills of materials: the orders that cannot be packed on their ship date and the component that blocks them (one SCO issue per order); the demand plan is projected week by week to tell which components run short, how many to reorder, from which supplier and by when | Analytics Cube, Business KPI, Issue Management, SCO supply chain data |
+| Expiring stock | `GET /api/crunchco/v1/lots/next-expiring?item=...` returns the in-stock lot that expires next and the zone to pick it from, skipping expired lots and lots expiring within 21 days; `GET /api/crunchco/v1/lots?item=...` lists every lot of the item in that order with its status; KPIs for stock expiring soon and expired lots still on the shelves (one SCO issue per lot); the stock by days left before expiry, and the components below their minimum (shippable stock, with the supply on its way) or over their maximum (with what expires within 21 days), against the inventory thresholds of the dataset | SCO inventory data, IRIS REST API, Business KPI, Issue Management |
+| Packing plan | Every open store order is planned against stock, the supply on its way (arrival dates corrected by each supplier's average delay) and the bills of materials: the orders that cannot be packed on their ship date and the component that blocks them (one SCO issue per order); the demand plan is projected week by week to tell which components run short, how many to reorder, from which supplier and by when; for each reorder, every supplier that delivered the component compared on its record, the most reliable one that arrives in time recommended | Analytics Cube, Business KPI, Issue Management, SCO supply chain data |
 | Humidity | Hourly weather and 48 h forecast for the warehouse (Open-Meteo, or the storm and dry scenarios of a weather mock container), turned into a forecast for each warehouse zone by models learnt from the zone sensors with Embedded Python (our own dataset: zones, lot locations, three weeks of sensor readings); the alert names the zone and its lots; KPIs for that humidity now and the humid hours ahead; a HIGH risk raises one SCO issue, closed automatically when the air is dry again; the exposed cookie and candy lots and what to do | Data Integration, Analytics Cube, Business KPI, Issue Management |
 | Store orders | Late store orders not delivered yet, store orders on time, orders shipped with a missing item, revenue by basket | Analytics Cube, Business KPI |
 
@@ -38,7 +38,7 @@ Sign in with user `demo`, password `demo`: a read-only account.
   date 2026-12-11, storm weather from the bundled weather mock).
 - **API docs** lists every REST application of the namespace; **Try it out** calls them with the
   demo account (reads only: creating, changing or deleting a KPI or an issue is refused).
-- **SCO portal**: the demo account can open the Interoperability production monitor
+- **Production monitor** (the SCO portal link of a local install): the demo account can open the Interoperability production monitor
   (`/csp/sc/EnsPortal.ProductionMonitor.zen?$NAMESPACE=SC`) and see the three CrunchCo items; the
   configuration and development pages are refused.
 - Not hosted: the SCO Workbench dashboard (a separate Node.js container) and the Power BI report
@@ -156,11 +156,42 @@ weather.
 
 `http://localhost:52773/crunchco/index.html`, read top to bottom:
 
-1. **Today**: the actions, most urgent first, each with its status and a link to its section.
-2. **Key figures**: 8 SCO Business KPIs with their status (On track, Watch, Act now) from the KPI
-   thresholds, and the number of open SCO issues behind them.
-3. **Humidity**, **Stock**, **Suppliers**, **Store orders**: a chart (with a table view) and the
-   list to act on: exposed lots, expired lots, late supply, late store orders.
+1. **The morning in one look**: the most urgent action as a headline, what else is waiting
+   (the other critical action, how many important ones and to watch, the open SCO issues), and a
+   strip of 8 SCO Business KPIs with their status (On track, Watch, Act now) from the KPI
+   thresholds and the number of open SCO issues behind them.
+2. **A menu that stays at the top**: one entry per section, with the number of actions left in it
+   and the status of the most severe one; the section in view is underlined.
+3. **Today**: the actions, most urgent first, each with a button to the list where Sam acts on it
+   and a **Done** box. The boxes are kept in the browser for the as-of date (nothing is written to
+   SCO, so they work with a read-only account too); the menu counts update as Sam ticks them.
+   **Print the list** prints the actions and their boxes only.
+4. **Humidity**, **Packing plan**, **Stock**, **Suppliers**, **Store orders**: a chart (with a
+   table view) and the list to act on: exposed lots, reorders and orders at risk, expired lots,
+   late supply, late store orders.
+5. **Next lot to pack**, in the Stock section: pick a component (the list comes from SCO's data
+   API, `GET /api/SC/scdata/v1/products`) and the shelf life it needs, and the page shows the lot to
+   pack, its zone and why the lots before it were skipped, with every lot in the order to use them
+   (the [FEFO API](#next-lot-to-pack-fefo)).
+6. **Stock levels**, in the Stock section, against the inventory thresholds of the contest dataset
+   (`SC_Data.InventoryThreshold`): the components whose **shippable** stock (21 days of shelf life
+   or more) is below their minimum, with the supply on its way and whether it covers them (a Today
+   action when one is below), and the components over their maximum, with the part that expires
+   within 21 days and can no longer ship. Next to it, the **stock by days left before expiry**:
+   expired, too soon to ship (1 to 21 days), can ship (`CrunchCo.Inventory.StockLevels`, unit tested).
+7. **Who to order from**, in the Packing plan section: the supplier options of each reorder (see
+   [Packing plan](#packing-plan)).
+8. **SCO issues**: the issues SCO Issue Management holds for the CrunchCo KPIs, read from SCO's data
+   API (`GET /api/SC/scdata/v1/issues`), by KPI, with the shipment, store order or lot each one is
+   about; for humidity, also the issues the pipeline closed when the air was dry again.
+
+The key figures that are not on track say what to do (chase late suppliers, pull the expired lots
+off the shelves...).
+
+**Themes** (Theme, in the toolbar; kept in the browser): **CrunchCo**, the colors of the logo, by
+default; **Light**; **Dark**; **Holiday**, pine green, cranberry and gold around the data. The data
+colors keep their meaning in every theme: the status colors (on track, watch, act now) never change,
+and the CrunchCo series are the logo blue and orange, checked for color-blind separation on white.
 
 The page is static (`web/`); it signs in to the CrunchCo API with the SCO user and gets everything
 in one call, `GET /api/crunchco/v1/briefing`. The KPI values come from SCO's own KPI REST API.
@@ -182,8 +213,14 @@ and SCO raises one issue per order.
 
 The same supply is then projected week by week against the demand plan (baskets x bills of
 materials) until the end of January: for each component that runs short, the page gives the week it
-runs out, the quantity to order (the peak unserved demand), the supplier with the best on-time rate
-among those that delivered it, and the date to order by (that week minus the supplier's lead time).
+runs out, the quantity to order (the peak unserved demand), the supplier and the date to order by
+(that week minus the supplier's lead time). **Who to order from** compares every supplier that
+delivered the component on its own record: on-time rate, average delay, lead time from order to
+arrival (delays included), the date to order by and the arrival if ordered today, and the average
+unit price paid. The recommended supplier is the most reliable one whose order arrives before the
+week the component runs short; when none can, the one that arrives first
+(`CrunchCo.Planning.Service.RankSuppliers`, unit tested). The reorder in the Today list is that
+recommendation.
 
 ![Packing plan](https://raw.githubusercontent.com/vjavactr/crunchco-monday-morning/main/docs/screenshots/packing-plan.png)
 
@@ -218,7 +255,9 @@ curl -u superuser:SYS "http://localhost:52773/api/crunchco/v1/lots?item=PART003"
 ```
 
 Each lot has its zone, available quantity, days to expiry and status (`shippable`,
-`tooSoonToShip`, `expired`, `noStock`); the lot `next-expiring` returns has `"next": true`.
+`tooSoonToShip`, `expired`, `noStock`); the lot `next-expiring` returns has `"next": true` and is
+always the first shippable lot of the list: two lots that expire the same day are taken in lot id
+order. The same answer is on the page, in the **Next lot to pack** form of the Stock section.
 PART003 on the as-of date: 8 lots, the first 5 expire before the cutoff (2027-01-01), the next lot
 to pack expires on 2027-01-11 in the packing area.
 

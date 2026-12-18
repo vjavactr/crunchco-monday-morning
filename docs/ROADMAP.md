@@ -143,6 +143,27 @@ is marked `TODO(spike)` in the code.
       without %All (now the list saved at install); published with "Add new release" on Open
       Exchange (saving the app with 1.0.1 still in `module.xml` fails with "already published");
       `bash scripts/install.sh --registry` on a fresh clone installs 1.0.2 with no error (258 s)
+- [x] Page (2026-12-18): the morning in one look at the top (headline from the most urgent action,
+      what else is waiting, strip of the 8 KPIs), a menu that stays at the top with the actions left
+      in each section, Done boxes kept in the browser, Print the list, and a Next lot to pack form
+      (components from SCO's data API, lots from `/v1/lots`); toolbar link to the Power BI report,
+      online demo: the portal link opens the production monitor. FEFO: two lots that expire the
+      same day are taken in lot id order, so the next lot is always the first shippable lot of the
+      list (it depended on the order SQL returned the lots); test `TestSameDateFollowsTheListOrder`
+- [x] Page (2026-12-18, second part): SCO issues section (SCO's data API, by KPI, each issue
+      labelled with its shipment, store order or lot; the humidity issues the pipeline closed);
+      stock against the inventory thresholds of the dataset (below the minimum in shippable stock,
+      with the supply on its way, a Today action; over the maximum, with what expires within 21
+      days) and stock by days left before expiry (`CrunchCo.Inventory.StockLevels`,
+      `StockLevelsTest`); Who to order from: every supplier of a reorder compared on its record,
+      the most reliable one that arrives in time recommended (`RankSuppliers`, two tests in
+      `PlanningTest`), the suggested reorder follows it; a verb on the key figures that need action;
+      the Today actions sorted by severity
+- [x] Logo and themes (2026-12-18): the CrunchCo logo on the page, its sign-in box and the API
+      documentation page; four themes picked in the toolbar and kept in the browser: CrunchCo (the
+      logo blue #176dd4 and orange #f16b29, validated for color-blind separation on white; default),
+      Light, Dark, Holiday (pine green, cranberry and gold around the data); the status colors
+      never change
 - [x] Community idea DPI-I-767 (2026-12-14): `/api/docs` builds the OpenAPI document of every REST
       application of the namespace from its dispatch class (spec-first: its spec; code-first: UrlMap,
       comments, parameters and status codes from the code), `/crunchco/docs.html` = Swagger UI 5.36.0

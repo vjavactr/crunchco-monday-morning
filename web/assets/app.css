@@ -1,4 +1,7 @@
-/* Monday Morning - roles from the data-viz reference palette (light and dark selected, validated) */
+/* Monday Morning - roles from the data-viz reference palette (light and dark selected, validated).
+   Four themes, html[data-theme]: crunchco (default: the logo colors), light, dark, holiday. The
+   data colors keep their meaning in every theme: the status colors never change, the series of
+   crunchco are the logo blue and orange (validated on white), holiday dresses the frame only. */
 .viz-root {
   color-scheme: light;
   --page: #f9f9f9;
@@ -18,9 +21,17 @@
   --status-warning: #fbb315;
   --status-serious: #f18a59;
   --status-critical: #dc3c3d;
+  /* Frame: the band behind the title and the summary, the accent of the menu, the main buttons */
+  --band: var(--page);
+  --band-text: var(--text-primary);
+  --band-muted: var(--text-secondary);
+  --band-stripe: transparent;
+  --accent: var(--series-1);
+  --button: var(--series-1);
 }
+/* No theme set (before the script runs, or without it): follow the system */
 @media (prefers-color-scheme: dark) {
-  :root:where(:not([data-theme="light"])) .viz-root {
+  :root:not([data-theme]) .viz-root {
     color-scheme: dark;
     --page: #0b0b0b;
     --surface-1: #191919;
@@ -53,6 +64,42 @@
   --series-muted: #6b6b6b;
   --hover-wash: rgba(255, 255, 255, 0.05);
 }
+/* CrunchCo: the colors of the logo (blue #176dd4, orange #f16b29, white) */
+:root[data-theme="crunchco"] .viz-root {
+  --page: #f3f6fb;
+  --surface-1: #ffffff;
+  --text-primary: #14171f;
+  --text-secondary: #5f6b7a;
+  --gridline: #e6ebf2;
+  --baseline: #c3ccd8;
+  --border: rgba(18, 40, 80, 0.10);
+  --series-1: #176dd4;
+  --series-1-wash: rgba(23, 109, 212, 0.10);
+  --series-2: #f16b29;
+  --band: #176dd4;
+  --band-text: #ffffff;
+  --band-muted: #ffffff;
+  --band-stripe: #f16b29;
+  --accent: #f16b29;
+  --button: #176dd4;
+}
+/* Holiday: pine green, cranberry and gold around the data; the data colors stay those of light */
+:root[data-theme="holiday"] .viz-root {
+  --page: #fbf6ee;
+  --surface-1: #fffdf9;
+  --text-primary: #1f1a17;
+  --text-secondary: #6b5f57;
+  --gridline: #eee5d8;
+  --baseline: #cdbfad;
+  --border: rgba(70, 45, 20, 0.12);
+  --hover-wash: rgba(70, 45, 20, 0.05);
+  --band: #0f4d32;
+  --band-text: #fffaf0;
+  --band-muted: #cfe6d7;
+  --band-stripe: #d9a520;
+  --accent: #b8102b;
+  --button: #b8102b;
+}
 
 * { box-sizing: border-box; }
 html, body { margin: 0; }
@@ -65,6 +112,30 @@ html, body { margin: 0; }
 }
 .viz-root[aria-busy="true"] main { opacity: 0.6; transition: opacity 0.2s; }
 
+/* The band: title, toolbar and summary, full width */
+.masthead {
+  margin: -24px calc(-1 * clamp(16px, 3vw, 40px)) 0; padding: 24px clamp(16px, 3vw, 40px) 20px;
+  background: var(--band); color: var(--band-text); border-bottom: 4px solid var(--band-stripe);
+}
+:root[data-theme="holiday"] .masthead {
+  /* light snow */
+  background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1.5px, transparent 1.6px), radial-gradient(rgba(255, 255, 255, 0.10) 1px, transparent 1.1px);
+  background-size: 34px 34px, 21px 21px; background-position: 0 0, 11px 17px;
+}
+.masthead .subtitle, .masthead .greeting, .masthead .hero-sub { color: var(--band-muted); }
+.masthead .hero-sub a { color: var(--band-text); }
+.masthead .headline .status { background: var(--surface-1); color: var(--text-primary); padding: 2px 10px; border-radius: 999px; }
+/* The key figures are cards: their own text colors, not the band's */
+.masthead .tile { color: var(--text-primary); }
+/* On a colored band the logo gets a thin white ring (its own blue would melt into the CrunchCo band) */
+:root[data-theme="crunchco"] .masthead .brand-logo, :root[data-theme="holiday"] .masthead .brand-logo { border-radius: 11px; box-shadow: 0 0 0 2px #ffffff; }
+.brand { display: flex; align-items: center; gap: 14px; }
+.brand-logo { width: 48px; height: 48px; flex: none; }
+.theme-pick { display: inline-flex; align-items: center; gap: 6px; color: var(--band-muted); font-size: 13px; }
+.theme-pick select {
+  font: inherit; font-size: 14px; color: var(--text-primary); background: var(--surface-1);
+  border: 1px solid var(--border); border-radius: 8px; padding: 5px 8px; cursor: pointer;
+}
 .topbar { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: flex-end; margin-bottom: 8px; }
 h1 { font-size: 24px; font-weight: 600; margin: 0; }
 .subtitle { margin: 4px 0 0; color: var(--text-secondary); }
@@ -79,15 +150,64 @@ h1 { font-size: 24px; font-weight: 600; margin: 0; }
 h2 { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-secondary); margin: 28px 0 10px; }
 .error { background: var(--surface-1); border: 1px solid var(--border); border-left: 4px solid var(--status-critical); padding: 12px 16px; border-radius: 8px; }
 
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+/* The sticky menu must not cover what a link jumps to */
+main section, #exposed-head, #reorders-head, #risk-head, #expired, #next-lot, #supplier-options, #levels-head { scroll-margin-top: 64px; }
+
+/* The morning in one look */
+.hero { margin: 20px 0 4px; }
+.greeting { margin: 0; color: var(--text-secondary); font-size: 15px; }
+.headline { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; margin: 6px 0 0; }
+.headline .status { font-size: 14px; }
+.headline-text { font-size: 26px; font-weight: 600; line-height: 1.25; max-width: 60ch; }
+.hero-sub { margin: 8px 0 16px; color: var(--text-secondary); font-size: 15px; max-width: 90ch; }
+.hero-sub a, .lede a { color: var(--text-primary); text-underline-offset: 2px; }
+
+/* Menu of the sections, kept at the top while scrolling */
+.sections {
+  position: sticky; top: 0; z-index: 5; display: flex; gap: 4px; flex-wrap: wrap;
+  margin: 0 calc(-1 * clamp(16px, 3vw, 40px)); padding: 8px clamp(16px, 3vw, 40px);
+  background: var(--page); border-bottom: 1px solid var(--border);
+}
+.sections a {
+  display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 8px;
+  color: var(--text-primary); text-decoration: none; font-weight: 500; border-bottom: 2px solid transparent;
+}
+.sections a:hover { background: var(--hover-wash); }
+.sections a[aria-current="true"] { border-bottom-color: var(--accent); border-radius: 8px 8px 0 0; }
+.badge {
+  display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600;
+  padding: 1px 7px; border-radius: 999px; background: var(--hover-wash); border: 1px solid var(--border);
+  font-variant-numeric: tabular-nums;
+}
+.badge .status-icon { width: 13px; height: 13px; }
+
+/* Buttons and links that act */
+.tool, .lot-form button {
+  font: inherit; color: var(--text-primary); background: var(--surface-1); text-decoration: none; white-space: nowrap;
+  border: 1px solid var(--border); border-radius: 8px; padding: 5px 11px; cursor: pointer;
+}
+.tool:hover, .lot-form button:hover { background: var(--hover-wash); }
+
 /* Today: the actions */
+.section-head { display: flex; align-items: baseline; gap: 16px; margin: 28px 0 10px; }
+.section-head h2 { margin: 0; }
+.section-head .tool { margin-left: auto; font-size: 13px; }
+.progress { color: var(--text-secondary); font-size: 13px; font-variant-numeric: tabular-nums; }
 .actions { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .action {
-  display: grid; grid-template-columns: 112px 1fr auto; gap: 12px; align-items: start;
+  display: grid; grid-template-columns: 24px 112px 1fr auto; gap: 12px; align-items: start;
   background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
 }
+.action-num { color: var(--text-secondary); font-weight: 600; font-variant-numeric: tabular-nums; }
 .action-title { font-weight: 600; font-size: 15px; }
 .action-detail { color: var(--text-secondary); margin-top: 2px; }
-.action a { color: var(--text-primary); white-space: nowrap; }
+.action-tools { display: flex; align-items: center; gap: 12px; }
+.done { display: inline-flex; align-items: center; gap: 6px; color: var(--text-secondary); cursor: pointer; white-space: nowrap; }
+.done input { width: 16px; height: 16px; accent-color: var(--series-1); cursor: pointer; }
+.action.is-done .action-title { text-decoration: line-through; color: var(--text-secondary); }
+.action.is-done .action-detail, .action.is-done .status { opacity: 0.6; }
 .action.empty { grid-template-columns: 1fr; color: var(--text-secondary); }
 
 /* Status: always an icon and a label, never color alone */
@@ -105,6 +225,17 @@ h2 { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacin
 .tile-label { color: var(--text-secondary); }
 .tile-value { font-size: 28px; font-weight: 600; line-height: 1.1; }
 .tile-note { color: var(--text-secondary); font-size: 12px; }
+.tile-status { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.tile-hint { color: var(--text-secondary); font-size: 12px; }
+.strip .tile-hint { font-size: 11px; }
+/* The same tiles, compact, in the strip at the top */
+.strip { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
+.strip .tile { padding: 10px 12px; gap: 4px; border-radius: 10px; }
+.strip .tile-label { font-size: 12px; line-height: 1.3; min-height: 2.6em; }
+.strip .tile-value { font-size: 22px; }
+.strip .tile-note { font-size: 11px; }
+@media (max-width: 1280px) { .strip { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* Cards */
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 12px; }
@@ -128,9 +259,57 @@ tr:hover td { background: var(--hover-wash); }
 
 footer { color: var(--text-secondary); font-size: 12px; margin-top: 32px; }
 
+/* Second row of cards in a section, short paragraph under a section title */
+.grid.spaced { margin-top: 12px; }
+.lede { color: var(--text-secondary); margin: -4px 0 12px; max-width: 110ch; }
+
+/* SCO issues */
+.issue-list { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 8px; }
+.issue-list li { border-bottom: 1px solid var(--gridline); padding-bottom: 8px; }
+.issue-list li:last-child { border-bottom: 0; }
+.issue-list .muted { font-size: 12px; margin-top: 2px; }
+.issue-kind { margin: -4px 0 10px; font-size: 13px; }
+.card > .tool { display: inline-block; margin-top: 4px; font-size: 13px; }
+
+/* Next lot to pack */
+.card.wide { margin-top: 12px; }
+.card code { font-size: 12px; }
+.lot-form { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; margin-bottom: 12px; }
+.lot-form label { display: grid; gap: 4px; color: var(--text-secondary); font-size: 13px; }
+.lot-form select, .lot-form input {
+  font: inherit; color: var(--text-primary); background: var(--surface-1);
+  border: 1px solid var(--baseline); border-radius: 8px; padding: 6px 8px;
+}
+.lot-form select { min-width: 260px; }
+.lot-form input { width: 5em; }
+.lot-form .inline { display: inline-flex; align-items: center; gap: 6px; color: var(--text-primary); }
+.lot-form button { font-weight: 600; color: #ffffff; background: var(--button); border-color: var(--button); }
+.lot-form button:hover { background: var(--button); filter: brightness(1.08); }
+.lot-answer { font-size: 15px; margin: 0 0 6px; }
+.lot-answer .status { margin-right: 4px; }
+
 @media (max-width: 640px) {
   .grid { grid-template-columns: 1fr; }
-  .action { grid-template-columns: 1fr; }
+  .action { grid-template-columns: 24px 1fr; }
+  .action > .status, .action > div:not(.action-tools), .action-tools { grid-column: 2; }
+  /* One line of menu that scrolls sideways; wide tables scroll inside their card */
+  .sections { flex-wrap: nowrap; overflow-x: auto; }
+  .sections a { flex: none; }
+  .list, .table-view, #lot-result, #options-result { overflow-x: auto; }
+  .lot-form select { min-width: 0; width: 100%; }
+  .lot-form label:first-child { flex: 1 1 100%; }
+}
+
+/* Print the list: today's actions with their boxes, nothing else */
+@media print {
+  .viz-root { background: #ffffff; color: #000000; padding: 0; min-height: 0; }
+  .masthead { background: none !important; color: #000000; border: 0; margin: 0; padding: 0; }
+  .masthead .subtitle, .masthead .greeting { color: #333333; }
+  .toolbar, .sections, .strip, .hero-sub, #print, .action-tools .tool, main > section:not(#today), footer, .signin, #today .list-foot { display: none !important; }
+  .hero { margin: 8px 0; }
+  .headline-text { font-size: 18px; }
+  .action { break-inside: avoid; border: 1px solid #999999; background: #ffffff; }
+  .action-detail, .done, .progress { color: #333333; }
 }
 
 /* Sign-in */
@@ -140,7 +319,8 @@ footer { color: var(--text-secondary); font-size: 12px; margin-top: 32px; }
 .signin-title { font-size: 18px; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--text-primary); margin: 0; }
 .signin-card label { display: grid; gap: 4px; color: var(--text-secondary); }
 .signin-card input { font: inherit; color: var(--text-primary); background: var(--surface-1); border: 1px solid var(--baseline); border-radius: 8px; padding: 8px 10px; }
-.signin-card button { font: inherit; font-weight: 600; color: #ffffff; background: var(--series-1); border: 0; border-radius: 8px; padding: 9px 12px; cursor: pointer; }
+.signin-card button { font: inherit; font-weight: 600; color: #ffffff; background: var(--button); border: 0; border-radius: 8px; padding: 9px 12px; cursor: pointer; }
+.signin-card .brand-logo { width: 56px; height: 56px; }
 .signin-card .muted { margin: 0; }
 
 .card-head.spaced { margin-top: 20px; }

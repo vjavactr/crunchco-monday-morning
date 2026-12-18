@@ -53,8 +53,7 @@
     serious: 'M8 1.5 15 14H1zm-.9 4v4.2h1.8V5.5zm0 5.5v1.7h1.8V11z',
     critical: 'M8 1.5 15 14H1zm-.9 4v4.2h1.8V5.5zm0 5.5v1.7h1.8V11z'
   };
-  function statusChip(level, label) {
-    var span = el('span', 'status status-' + level);
+  function statusIcon(level) {
     var svg = document.createElementNS(SVG, 'svg');
     svg.setAttribute('viewBox', '0 0 16 16');
     svg.setAttribute('class', 'status-icon');
@@ -64,7 +63,11 @@
     path.setAttribute('fill', 'currentColor');
     path.setAttribute('fill-rule', 'evenodd');
     svg.appendChild(path);
-    span.appendChild(svg);
+    return svg;
+  }
+  function statusChip(level, label) {
+    var span = el('span', 'status status-' + level);
+    span.appendChild(statusIcon(level));
     span.appendChild(document.createTextNode(label));
     return span;
   }
@@ -111,27 +114,160 @@
     document.getElementById('generated').textContent = 'Generated ' + data.generatedAt + '.';
   }
 
+  // ---------- the morning in one look ----------
+  var SEVERITY_RANK = { critical: 3, serious: 2, warning: 1 };
+  function lowerFirst(s) { return /^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s; }
+  function plural(n, one, many) { return num(n) + ' ' + (n === 1 ? one : many); }
+  function renderHero() {
+    var acts = data.actions, status = document.getElementById('headline-status');
+    status.replaceChildren();
+    if (!acts.length) {
+      status.appendChild(statusChip('good', 'All clear'));
+      document.getElementById('headline').textContent = 'Nothing urgent this morning.';
+      document.getElementById('hero-sub').textContent = 'The key figures below are on track or only to watch.';
+      return;
+    }
+    var first = acts[0], s = ACTION_STATUS[first.severity] || ACTION_STATUS.warning;
+    status.appendChild(statusChip(s[0], s[1]));
+    document.getElementById('headline').textContent = first.title + '.';
+    var rest = acts.slice(1), parts = [];
+    var critical = rest.filter(function (a) { return a.severity === 'critical'; });
+    if (critical.length) parts.push('Also critical: ' + lowerFirst(critical[0].title) + (critical.length > 1 ? ', and ' + plural(critical.length - 1, 'more', 'more') : '') + '.');
+    var important = rest.filter(function (a) { return a.severity === 'serious'; }).length;
+    var watch = rest.filter(function (a) { return a.severity === 'warning'; }).length;
+    var then = [];
+    if (important) then.push(plural(important, 'important action', 'important actions'));
+    if (watch) then.push(num(watch) + ' to watch');
+    if (then.length) {
+      var t = then.join(' and ') + ' in the list below.';
+      parts.push(critical.length ? 'Then ' + t : t.charAt(0).toUpperCase() + t.slice(1));
+    }
+    var sub = document.getElementById('hero-sub');
+    sub.textContent = parts.join(' ');
+    if (data.issues && data.issues.open) {
+      var link = el('a', null, 'SCO has ' + plural(data.issues.open, 'open issue', 'open issues') + ' behind these figures');
+      link.href = '#issues';
+      sub.appendChild(document.createTextNode(parts.length ? ' ' : ''));
+      sub.appendChild(link);
+      sub.appendChild(document.createTextNode('.'));
+    }
+  }
+
+  // ---------- today's list: Done boxes kept in this browser, per as-of date ----------
+  function doneKey() { return 'crunchco-done:' + data.asOf; }
+  function actionKey(a) { return a.section + '|' + a.title; }
+  function doneSet() { try { return JSON.parse(localStorage.getItem(doneKey()) || '{}'); } catch (e) { return {}; } }
+  function saveDone(set) { try { localStorage.setItem(doneKey(), JSON.stringify(set)); } catch (e) { /* private mode */ } }
+  // Where each action is acted upon on the page
+  function actionTarget(a) {
+    switch (a.section) {
+      case 'humidity': return ['#exposed-head', 'Show the lots'];
+      case 'expired': return ['#expired', 'List the lots'];
+      case 'plan': return /^Order /.test(a.title) ? ['#supplier-options', 'Compare suppliers'] : ['#risk-head', 'See the orders'];
+      case 'levels': return ['#levels-head', 'See the levels'];
+      case 'stock': return ['#next-lot', 'Find the next lot'];
+      case 'supply': return ['#supply', 'See the shipments'];
+      case 'orders': return ['#orders', 'See the orders'];
+      default: return ['#' + a.section, 'Details'];
+    }
+  }
+  // Section of the menu each action belongs to
+  var NAV_OF = { humidity: 'humidity', expired: 'stock', stock: 'stock', levels: 'stock', plan: 'plan', supply: 'supply', orders: 'orders' };
+
   function renderActions() {
     var list = document.getElementById('actions');
     list.replaceChildren();
     if (!data.actions.length) {
-      var li = el('li', 'action empty', 'Nothing urgent today.');
-      list.appendChild(li);
+      list.appendChild(el('li', 'action empty', 'Nothing urgent today.'));
+      renderProgress();
       return;
     }
-    data.actions.forEach(function (a) {
+    var done = doneSet();
+    data.actions.forEach(function (a, i) {
       var s = ACTION_STATUS[a.severity] || ACTION_STATUS.warning;
       var li = el('li', 'action');
+      if (done[actionKey(a)]) li.classList.add('is-done');
+      li.appendChild(el('span', 'action-num', i + 1));
       li.appendChild(statusChip(s[0], s[1]));
       var body = el('div');
       body.appendChild(el('div', 'action-title', a.title));
       body.appendChild(el('div', 'action-detail', a.detail));
       li.appendChild(body);
-      var link = el('a', null, 'Details');
-      link.href = '#' + a.section;
-      li.appendChild(link);
+      var tools = el('div', 'action-tools');
+      var target = actionTarget(a);
+      var go = el('a', 'tool', target[1]);
+      go.href = target[0];
+      tools.appendChild(go);
+      var label = el('label', 'done');
+      var box = el('input');
+      box.type = 'checkbox';
+      box.checked = !!done[actionKey(a)];
+      box.setAttribute('aria-label', 'Done: ' + a.title);
+      box.addEventListener('change', function () {
+        var set = doneSet();
+        if (box.checked) set[actionKey(a)] = true; else delete set[actionKey(a)];
+        saveDone(set);
+        li.classList.toggle('is-done', box.checked);
+        renderProgress();
+      });
+      label.appendChild(box);
+      label.appendChild(document.createTextNode('Done'));
+      tools.appendChild(label);
+      li.appendChild(tools);
       list.appendChild(li);
     });
+    renderProgress();
+  }
+
+  // "3 of 7 done", and on the menu the actions left in each section, with the most severe status
+  function renderProgress() {
+    var done = doneSet(), left = {}, total = data.actions.length, count = 0;
+    data.actions.forEach(function (a) {
+      if (done[actionKey(a)]) { count++; return; }
+      var nav = NAV_OF[a.section] || a.section;
+      var e = left[nav] || (left[nav] = { n: 0, severity: 'warning' });
+      e.n++;
+      if ((SEVERITY_RANK[a.severity] || 0) > SEVERITY_RANK[e.severity]) e.severity = a.severity;
+    });
+    document.getElementById('progress').textContent = total ? count + ' of ' + total + ' done' : '';
+    document.querySelectorAll('#sections a').forEach(function (link) {
+      var key = link.getAttribute('data-section'), old = link.querySelector('.badge');
+      if (old) old.remove();
+      var badge;
+      if (key === 'today') {
+        if (!total) return;
+        badge = el('span', 'badge', total - count);
+        badge.setAttribute('aria-label', (total - count) + ' left to do');
+      } else if (key === 'issues') {
+        if (!data.issues || !data.issues.open) return;
+        badge = el('span', 'badge', num(data.issues.open));
+        badge.setAttribute('aria-label', plural(data.issues.open, 'open issue', 'open issues') + ' in SCO');
+      } else {
+        var e = left[key];
+        if (!e) return;
+        var s = ACTION_STATUS[e.severity] || ACTION_STATUS.warning;
+        badge = el('span', 'badge status-' + s[0]);
+        badge.appendChild(statusIcon(s[0]));
+        badge.appendChild(document.createTextNode(e.n));
+        badge.setAttribute('aria-label', plural(e.n, 'action', 'actions') + ' left, the most severe ' + s[1]);
+      }
+      link.appendChild(badge);
+    });
+  }
+
+  // The menu shows the section in view
+  function watchSections() {
+    if (!('IntersectionObserver' in window)) return;
+    var links = {};
+    document.querySelectorAll('#sections a').forEach(function (a) { links[a.getAttribute('data-section')] = a; });
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        Object.keys(links).forEach(function (k) { links[k].removeAttribute('aria-current'); });
+        if (links[e.target.id]) links[e.target.id].setAttribute('aria-current', 'true');
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    Object.keys(links).forEach(function (k) { var s = document.getElementById(k); if (s) observer.observe(s); });
   }
 
   var TILES = [
@@ -144,6 +280,12 @@
     { key: 'expiredLots', label: 'Expired lots in stock', fmt: num },
     { key: 'humidityNow', label: 'Draft zone humidity now', fmt: pct, unit: '%' }
   ];
+  // What to do about a key figure that is not on track
+  var TILE_HINTS = {
+    supplierOnTime: 'chase late suppliers', lateShipments: 'chase the shipments', storeOnTime: 'pack late orders first',
+    lateOrders: 'ship the oldest first', ordersAtRisk: 'see the packing plan', expiringSoon: 'pack the oldest first',
+    expiredLots: 'pull them off the shelves', humidityNow: 'move the sensitive lots'
+  };
   function thresholdNote(k, unit) {
     if (k.watching == null || k.warning == null) return '';
     unit = unit || '';
@@ -159,7 +301,12 @@
       tile.appendChild(el('div', 'tile-label', t.label));
       tile.appendChild(el('div', 'tile-value', k.error ? 'n/a' : t.fmt(k.value)));
       var s = KPI_STATUS[k.status];
-      if (s) tile.appendChild(statusChip(s[0], s[1]));
+      if (s && k.status !== 'ok' && TILE_HINTS[t.key]) {
+        var line = el('div', 'tile-status');
+        line.appendChild(statusChip(s[0], s[1]));
+        line.appendChild(el('span', 'tile-hint', TILE_HINTS[t.key]));
+        tile.appendChild(line);
+      } else if (s) tile.appendChild(statusChip(s[0], s[1]));
       var notes = [thresholdNote(k, t.unit)];
       if (t.key === 'humidityNow') notes.push(num(data.kpis.humidHours.value) + ' humid hours in the next 48 h');
       var issues = data.issues.byKpi[k.name];
@@ -250,7 +397,7 @@
       { label: 'Order', num: true, value: function (r) { return num(r.suggestedOrder.quantity); } },
       { label: 'From', value: function (r) { return withNote(r.suggestedOrder.supplier, 'about ' + num(r.suggestedOrder.leadTimeDays) + ' days'); } },
       { label: 'Order by', nowrap: true, value: function (r) { return r.suggestedOrder.urgent ? statusChip('critical', 'Now') : weekdayTime(r.suggestedOrder.orderBy + ' 00:00:00').slice(0, 3) + ' ' + weekLabel(r.suggestedOrder.orderBy); } }
-    ], p.reorders), 'Supplier: best on-time rate among those that delivered the component.');
+    ], p.reorders), 'Supplier: the most reliable one that arrives before the component runs short; see Who to order from.');
 
     var s = p.summary;
     document.getElementById('risk-note').textContent = s.atRisk + ' of ' + s.planned + ' open orders';
@@ -265,6 +412,202 @@
   }
 
   // ---------- charts ----------
+  function dayLabel(iso) { return iso ? weekdayTime(iso + ' 00:00:00').slice(0, 3) + ' ' + weekLabel(iso) : '–'; }
+  function compact(n) { return n >= 1e4 ? num(n / 1e3, 1, true) + 'K' : num(n); }
+
+  // ---------- stock levels: the inventory thresholds of the dataset ----------
+  function renderLevels() {
+    var lv = data.stockLevels;
+    if (!lv) return;
+    var below = lv.belowMinimum || [], over = lv.overMaximum || [];
+    document.getElementById('below-note').textContent = below.length ? plural(below.length, 'component', 'components') : '';
+    fill('below-min', below.length ? table([
+      { label: 'Component', value: function (r) { return r.product; } },
+      { label: 'Shippable', num: true, value: function (r) { return num(r.shippable); } },
+      { label: 'Minimum', num: true, value: function (r) { return num(r.minimum); } },
+      { label: 'On the way', num: true, value: function (r) { return withNote(num(r.onTheWay), r.nextArrival ? 'from ' + dayLabel(r.nextArrival) : null); } },
+      { label: 'Status', value: function (r) { return r.covered ? statusChip('good', 'Covered') : (r.reorderPlanned ? statusChip('warning', 'Reorder planned') : statusChip('critical', 'Restock')); } }
+    ], below) : el('p', 'muted', 'Every component has at least its minimum in shippable stock.'),
+      'Shippable: lots with ' + lv.minShelfLifeDays + ' days of shelf life or more. Covered: that stock and the supply on its way reach the minimum of the inventory thresholds.');
+    document.getElementById('over-note').textContent = over.length ? plural(over.length, 'component', 'components') : '';
+    fill('over-max', over.length ? table([
+      { label: 'Component', value: function (r) { return r.product; } },
+      { label: 'Not expired', num: true, value: function (r) { return num(r.stock); } },
+      { label: 'Maximum', num: true, value: function (r) { return num(r.maximum); } },
+      { label: 'Expires within ' + lv.minShelfLifeDays + ' d', num: true, value: function (r) { return r.expiringSoon ? statusChip('warning', num(r.expiringSoon)) : '0'; } }
+    ], over.slice(0, LIST_SIZE)) : el('p', 'muted', 'No component is over its maximum.'),
+      'What expires within ' + lv.minShelfLifeDays + ' days can no longer ship: pack it first or mark it down.' + (over.length > LIST_SIZE ? ' First ' + LIST_SIZE + ' of ' + over.length + '.' : ''));
+  }
+
+  // ---------- stock by days left before expiry ----------
+  var LADDER = { expired: ['critical', 'Expired', '--status-critical'], tooSoonToShip: ['warning', 'Too soon to ship', '--status-warning'], canShip: ['good', 'Can ship', '--series-1'] };
+  function ladderChart() {
+    var lv = data.stockLevels;
+    if (!lv) return;
+    var rows = lv.ladder || [], order = ['expired', 'tooSoonToShip', 'canShip'];
+    var o = baseOption();
+    o.grid = { left: 8, right: 16, top: 40, bottom: 8, containLabel: true };
+    o.legend = { top: 0, left: 0, icon: 'roundRect', itemWidth: 12, itemHeight: 12, textStyle: { color: cssVar('--text-secondary') }, data: order.map(function (k) { return LADDER[k][1]; }) };
+    o.tooltip.trigger = 'item';
+    o.tooltip.formatter = function (p) { var r = rows[p.dataIndex]; return tooltipBox(num(r.quantity) + ' units', r.label + ': ' + LADDER[r.status][1], plural(r.lots, 'lot', 'lots')); };
+    o.xAxis = { type: 'category', data: rows.map(function (r) { return r.label; }), axisTick: { show: false }, axisLine: { lineStyle: { color: cssVar('--baseline') } }, axisLabel: { color: cssVar('--text-secondary'), interval: 0, fontSize: 11 } };
+    o.yAxis = { type: 'value', axisLabel: { color: cssVar('--text-secondary'), formatter: function (v) { return compact(v); } }, splitLine: { lineStyle: { color: cssVar('--gridline') } } };
+    o.series = order.map(function (k) {
+      return {
+        type: 'bar', name: LADDER[k][1], stack: 'units', barMaxWidth: 36,
+        data: rows.map(function (r) { return r.status === k ? r.quantity : '-'; }),
+        itemStyle: { color: cssVar(LADDER[k][2]), borderRadius: [4, 4, 0, 0] },
+        label: { show: true, position: 'top', color: cssVar('--text-primary'), formatter: function (p) { return p.value ? compact(p.value) : ''; } }
+      };
+    });
+    draw('ladder', o);
+    tableView('ladder', [
+      { label: 'Days left', value: function (r) { return r.label; } },
+      { label: 'Status', value: function (r) { var s = LADDER[r.status]; return statusChip(s[0], s[1]); } },
+      { label: 'Lots', num: true, value: function (r) { return num(r.lots); } },
+      { label: 'Units', num: true, value: function (r) { return num(r.quantity); } }
+    ], rows);
+    var soon = rows.filter(function (r) { return r.status === 'tooSoonToShip'; }).reduce(function (t, r) { return t + r.quantity; }, 0);
+    document.getElementById('ladder-note').textContent = 'A lot needs ' + lv.minShelfLifeDays + ' days of shelf life left to ship: ' + num(soon) + ' units have less and cannot ship any more, the expired ones aside.';
+  }
+
+  // ---------- who to order from: the supplier options of each reorder ----------
+  function setupOptions() {
+    var select = document.getElementById('options-component'), reorders = data.planning.reorders || [], previous = select.value;
+    select.replaceChildren();
+    reorders.forEach(function (r) {
+      var o = el('option', null, r.product + ' (short from the week of ' + weekLabel(r.firstShortWeek) + ')');
+      o.value = r.component;
+      select.appendChild(o);
+    });
+    if (reorders.some(function (r) { return r.component === previous; })) select.value = previous;
+    renderOptions();
+  }
+  function renderOptions() {
+    var out = document.getElementById('options-result'), component = document.getElementById('options-component').value;
+    var r = (data.planning.reorders || []).filter(function (x) { return x.component === component; })[0];
+    out.replaceChildren();
+    if (!r) { out.appendChild(el('p', 'muted', 'Nothing to reorder on the demand plan.')); return; }
+    var options = r.supplierOptions || [];
+    if (!options.length) { out.appendChild(el('p', 'muted', 'No supplier has delivered this component yet.')); return; }
+    var best = options[0], answer = el('p', 'lot-answer');
+    answer.appendChild(statusChip('good', 'Recommended'));
+    answer.appendChild(el('strong', null, ' ' + best.supplier));
+    answer.appendChild(document.createTextNode(': order ' + num(r.suggestedOrder.quantity) + ' by ' + dayLabel(best.orderBy) +
+      (best.inTime ? ', the most reliable supplier that arrives before the week of ' + weekLabel(r.firstShortWeek) + ', when the component runs short'
+                   : '; no supplier arrives before the week of ' + weekLabel(r.firstShortWeek) + ', it is the first to arrive') +
+      ' (on time ' + pct(best.onTimeRate) + ', about ' + days(best.leadTimeDays) + ' from order to arrival).'));
+    out.appendChild(answer);
+    var costs = options.map(function (o) { return o.cost; });
+    var sameCost = costs.every(function (c) { return c != null && c === costs[0]; });
+    var columns = [
+      { label: 'Supplier', value: function (o) { return o.supplier; } },
+      { label: 'On time', num: true, value: function (o) { return pct(o.onTimeRate); } },
+      { label: 'Average delay', num: true, value: function (o) { return days(o.averageDelayDays); } },
+      { label: 'Order to arrival', num: true, value: function (o) { return days(o.leadTimeDays); } },
+      { label: 'Order by', nowrap: true, value: function (o) { return o.urgent ? statusChip('critical', 'Today') : dayLabel(o.orderBy); } },
+      { label: 'Arrives if ordered today', nowrap: true, value: function (o) { return dayLabel(o.arrivesBy); } }
+    ];
+    if (!sameCost) columns.push({ label: 'Cost', num: true, value: function (o) { return o.cost == null ? '–' : money(o.cost); } });
+    columns.push({ label: 'Status', value: function (o) { return o.recommended ? statusChip('good', 'Recommended') : (o.inTime ? el('span', null, 'In time') : statusChip('critical', 'Too late')); } });
+    out.appendChild(table(columns, options));
+    out.appendChild(el('p', 'list-foot', (sameCost ? 'Cost: about ' + money(costs[0]) + ' at every supplier (average unit price paid on their past orders). ' : '') +
+      'Order to arrival: the average of their past purchase orders, delays included; on time: delivered by the committed arrival, 24 h tolerance.'));
+  }
+
+  // ---------- SCO issues: Issue Management, read through SCO's data API ----------
+  var SCO_ISSUES = '/api/SC/scdata/v1/issues';
+  var ISSUE_GROUPS = {
+    CrunchCoLateShipmentsInTransit: ['Late shipments in transit', '#supply'],
+    CrunchCoOrdersAtRisk: ['Store orders that cannot be packed on time', '#plan'],
+    CrunchCoExpiredStock: ['Expired lots in stock', '#expired'],
+    CrunchCoWarehouseHumidityHigh: ['Humidity in the warehouse zones', '#humidity']
+  };
+  var ISSUE_LIST = 5;
+  function issueDay(ts) { return ts ? dayLabel(String(ts).slice(0, 10)) : '–'; }
+  // What each issue is about, from the briefing: the shipment, the store order or the lot it names
+  function issueLabels() {
+    var labels = {}, ships = {};
+    (data.lateSupply.items || []).forEach(function (l) {
+      if (!l.shipmentId) return;
+      var e = ships[l.shipmentId] || (ships[l.shipmentId] = { supplier: l.supplier, products: [], late: 0 });
+      if (e.products.indexOf(shortName(l.product)) < 0) e.products.push(shortName(l.product));
+      e.late = Math.max(e.late, l.daysLate || 0);
+    });
+    Object.keys(ships).forEach(function (id) {
+      var e = ships[id];
+      labels[id] = e.supplier + ': ' + e.products.join(', ') + ', ' + days(e.late) + ' late';
+    });
+    (data.planning.orders || []).forEach(function (o) {
+      labels[o.orderId] = o.store + ': ships ' + dayLabel(o.shipDate) + ', short of ' + (o.blocking || []).map(function (b) { return shortName(b.product); }).join(', ');
+    });
+    (data.expiredLots.items || []).forEach(function (l) {
+      labels[l.lotId] = l.product + ': ' + num(l.quantity) + ' units, expired ' + dayLabel(l.expirationDate);
+    });
+    return labels;
+  }
+  function loadIssues() {
+    var box = document.getElementById('issue-groups'), note = document.getElementById('issues-note');
+    apiGet(SCO_ISSUES)
+      .then(function (r) { if (!r.ok) throw new Error('SCO answered HTTP ' + r.status + ' for ' + SCO_ISSUES + '.'); return r.json(); })
+      .then(function (issues) { renderIssues(issues || []); })
+      .catch(function (e) { box.replaceChildren(); note.textContent = 'The SCO issues could not be read: ' + e.message; });
+  }
+  function renderIssues(issues) {
+    var groups = {}, open = 0, closed = 0;
+    issues.forEach(function (i) {
+      var g = groups[i.triggerObjectId] || (groups[i.triggerObjectId] = { key: i.triggerObjectId, open: [], closed: [] });
+      if (i.status === 'open') { g.open.push(i); open++; } else { g.closed.push(i); closed++; }
+    });
+    var list = Object.keys(groups).map(function (k) { return groups[k]; });
+    list.sort(function (a, b) { return b.open.length - a.open.length || b.closed.length - a.closed.length; });
+    document.getElementById('issues-note').textContent = plural(open, 'open issue', 'open issues') + (closed ? ' and ' + num(closed) + ' closed' : '') +
+      ' in SCO Issue Management for the CrunchCo KPIs. SCO raises one per late shipment, store order at risk and expired lot; the humidity pipeline raises one when a zone turns HIGH and closes it when the air is dry again.';
+    var box = document.getElementById('issue-groups'), labels = issueLabels();
+    box.replaceChildren();
+    list.forEach(function (g) {
+      var meta = ISSUE_GROUPS[g.key] || [g.key, null];
+      var card = el('div', 'card');
+      var head = el('div', 'card-head');
+      head.appendChild(el('span', 'card-title', meta[0]));
+      head.appendChild(el('span', 'card-note', num(g.open.length) + ' open' + (g.closed.length ? ' · ' + num(g.closed.length) + ' closed' : '')));
+      card.appendChild(head);
+      // SCO describes the issues of a KPI with the KPI's own text: once, then what each one is about
+      var all = g.open.concat(g.closed), same = all.every(function (i) { return i.description === all[0].description; });
+      if (same && all.length > 1) card.appendChild(el('p', 'muted issue-kind', all[0].description + '.'));
+      var text = function (i) { return labels[i.impactedObjectId] || (same && all.length > 1 ? i.impactedObjectType + ' ' + String(i.impactedObjectId).slice(0, 8) : i.description); };
+      var byNewest = function (a, b) { return String(b.recordCreatedTime).localeCompare(String(a.recordCreatedTime)); };
+      if (g.open.length) {
+        var ul = el('ul', 'issue-list');
+        g.open.sort(byNewest).slice(0, ISSUE_LIST).forEach(function (i) {
+          var li = el('li');
+          li.appendChild(el('div', null, text(i)));
+          li.appendChild(el('div', 'muted', 'Raised ' + issueDay(i.recordCreatedTime)));
+          ul.appendChild(li);
+        });
+        card.appendChild(ul);
+        if (g.open.length > ISSUE_LIST) card.appendChild(el('p', 'list-foot', 'And ' + num(g.open.length - ISSUE_LIST) + ' more open.'));
+      }
+      if (g.closed.length) {
+        card.appendChild(el('div', 'card-head spaced', null)).appendChild(el('span', 'card-title', 'Closed'));
+        var cl = el('ul', 'issue-list');
+        g.closed.sort(byNewest).slice(0, 3).forEach(function (i) {
+          var li = el('li');
+          li.appendChild(el('div', null, text(i)));
+          li.appendChild(el('div', 'muted', 'Raised ' + issueDay(i.recordCreatedTime) + ', closed ' + issueDay(i.lastUpdatedTime)));
+          cl.appendChild(li);
+        });
+        card.appendChild(cl);
+      }
+      if (meta[1]) {
+        var go = el('a', 'tool', 'Go to the section');
+        go.href = meta[1];
+        card.appendChild(go);
+      }
+      box.appendChild(card);
+    });
+  }
+
   function tooltipBox(value, label, extra) {
     var box = el('div');
     box.appendChild(el('div', null, value)).style.fontWeight = '600';
@@ -479,6 +822,7 @@
     rankedBars('revenue', k.revenue.values || [], {
       fmt: money, axisFmt: function (v) { return money(v); }, labelName: 'Basket', valueName: 'Revenue'
     });
+    ladderChart();
     rankedBars('expiring', k.expiringSoon.values || [], {
       fmt: pct, axisFmt: '{value}%', max: 100, labelName: 'Category', valueName: 'Expiring within 3 weeks',
       extra: function (r) { return num(r.raw) + ' of ' + num(r.base) + ' units'; },
@@ -495,14 +839,102 @@
     figure(key).querySelector('.table-view').replaceChildren(table(columns, rows));
   }
 
+  // ---------- next lot to pack: GET /v1/lots (FEFO order, the next lot flagged) ----------
+  var SCO_PRODUCTS = '/api/SC/scdata/v1/products';
+  var LOT_STATUS = {
+    tooSoonToShip: function () { return statusChip('warning', 'Too soon'); },
+    expired: function () { return statusChip('critical', 'Expired'); },
+    noStock: function () { return el('span', 'muted', 'No stock'); },
+    shippable: function () { return el('span', null, 'Good to ship'); }
+  };
+  var lotFormReady = false;
+  function apiGet(url) {
+    return fetch(url, { headers: { Accept: 'application/json', Authorization: 'Basic ' + auth() }, credentials: 'omit' });
+  }
+  // The components in stock, from SCO's data API (type Part); the products of the briefing otherwise
+  function briefingProducts() {
+    var seen = {}, list = [];
+    function add(id, name) { if (id && !seen[id]) { seen[id] = 1; list.push({ id: id, name: name || id }); } }
+    (data.humidity.exposedLots || []).forEach(function (l) { add(l.item, l.product); });
+    (data.expiredLots.items || []).forEach(function (l) { add(l.productId, l.product); });
+    (data.lateSupply.items || []).forEach(function (l) { add(l.productId, l.product); });
+    (data.planning.reorders || []).forEach(function (r) { add(r.component, r.product); });
+    return list;
+  }
+  function setupLotForm() {
+    if (lotFormReady) return;
+    lotFormReady = true;
+    var select = document.getElementById('lot-item');
+    apiGet(SCO_PRODUCTS)
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; })
+      .then(function (products) {
+        var list = Array.isArray(products)
+          ? products.filter(function (p) { return p.type === 'Part'; }).map(function (p) { return { id: p.uid, name: p.name }; })
+          : briefingProducts();
+        list.sort(function (a, b) { return a.name.localeCompare(b.name); });
+        select.replaceChildren();
+        list.forEach(function (p) { var o = el('option', null, p.name); o.value = p.id; select.appendChild(o); });
+        // First answer without a click: the product of the most exposed lot, a cookie or a candy
+        var exposed = (data.humidity.exposedLots || [])[0];
+        if (exposed && list.some(function (p) { return p.id === exposed.item; })) select.value = exposed.item;
+        if (list.length) findLot();
+      });
+  }
+  function findLot() {
+    var f = document.getElementById('lot-form'), out = document.getElementById('lot-result');
+    var item = f.item.value, minDays = f.minDays.value, product = f.item.selectedOptions[0] ? f.item.selectedOptions[0].textContent : item;
+    out.replaceChildren(el('p', 'muted', 'Looking for the lot…'));
+    apiGet('/api/crunchco/v1/lots?item=' + encodeURIComponent(item) + '&minDays=' + encodeURIComponent(minDays))
+      .then(function (r) { return r.json().then(function (j) { return { status: r.status, body: j }; }); })
+      .then(function (res) {
+        var d = res.body, lots = (d && d.lots) || [];
+        out.replaceChildren();
+        if (res.status !== 200 && res.status !== 404) { out.appendChild(el('p', 'error', (d && d.error) || ('HTTP ' + res.status))); return; }
+        if (!lots.length) { out.appendChild(el('p', 'lot-answer', 'No lot of ' + product + ' in the warehouse.')); return; }
+        var next = lots.filter(function (l) { return l.next; })[0];
+        var answer = el('p', 'lot-answer');
+        if (next) {
+          answer.appendChild(statusChip('good', 'Pack next'));
+          answer.appendChild(el('strong', null, ' Lot ' + String(next.lotId).slice(0, 8)));
+          answer.appendChild(document.createTextNode(': ' + num(next.availableQuantity) + ' ' + (next.uom || 'units') + ' in ' + (next.zone || next.location) +
+            ', expires ' + longDate(next.expirationDate) + ' (' + plural(next.daysToExpiry, 'day', 'days') + ' left).'));
+        } else {
+          answer.appendChild(statusChip('critical', 'None to ship'));
+          answer.appendChild(document.createTextNode(' No lot of ' + product + ' has ' + minDays + ' days of shelf life left.'));
+        }
+        out.appendChild(answer);
+        var sk = d.summary || {}, skipped = [];
+        if (sk.tooSoonToShip) skipped.push(plural(sk.tooSoonToShip, 'lot expires', 'lots expire') + ' within ' + d.minShelfLifeDays + ' days');
+        if (sk.expired) skipped.push(plural(sk.expired, 'lot has', 'lots have') + ' expired');
+        if (sk.noStock) skipped.push(plural(sk.noStock, 'lot has', 'lots have') + ' no stock left');
+        if (skipped.length) out.appendChild(el('p', 'muted', 'Skipped before it: ' + skipped.join(', ') + '.'));
+        out.appendChild(table([
+          { label: 'Lot', value: function (l) { return String(l.lotId).slice(0, 8); } },
+          { label: 'Zone', value: function (l) { return l.zone || l.location; } },
+          { label: 'Expires', nowrap: true, value: function (l) { return l.expirationDate || '–'; } },
+          { label: 'Days left', num: true, value: function (l) { return num(l.daysToExpiry); } },
+          { label: 'Units', num: true, value: function (l) { return num(l.availableQuantity); } },
+          { label: 'Status', value: function (l) { return l.next ? statusChip('good', 'Pack next') : (LOT_STATUS[l.status] || LOT_STATUS.shippable)(); } }
+        ], lots.slice(0, LIST_SIZE)));
+        if (lots.length > LIST_SIZE) out.appendChild(el('p', 'list-foot', 'First ' + LIST_SIZE + ' of ' + lots.length + ' lots, in the order to use them.'));
+      })
+      .catch(function (e) { out.replaceChildren(el('p', 'error', e.message)); });
+  }
+
   // ---------- load, refresh, theme ----------
   function render() {
     renderHeader();
+    renderHero();
     renderActions();
     renderTiles();
     renderCharts();
     renderLists();
     renderPlanLists();
+    renderLevels();
+    setupOptions();
+    setupLotForm();
+    loadIssues();
   }
   // Sign-in: the page is static; the API asks for the SCO user. The Basic credentials stay in
   // this browser tab only (sessionStorage) and go to the same origin only.
@@ -552,21 +984,24 @@
     data = null;
     showSignin('');
   });
-  function effectiveTheme() {
-    var set = document.documentElement.getAttribute('data-theme');
-    if (set) return set;
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  }
+  // Themes: crunchco (default, the logo colors), light, dark, holiday; the head script applies the
+  // saved one before the first paint, the charts read the colors of the theme when they are drawn
+  var THEMES = ['crunchco', 'light', 'dark', 'holiday'];
   function setTheme(theme) {
+    if (THEMES.indexOf(theme) < 0) theme = 'crunchco';
     document.documentElement.setAttribute('data-theme', theme);
     try { localStorage.setItem('crunchco-theme', theme); } catch (e) { /* private mode */ }
     if (data) renderCharts();
   }
-
-  try { var saved = localStorage.getItem('crunchco-theme'); if (saved) document.documentElement.setAttribute('data-theme', saved); } catch (e) { /* ignore */ }
-  document.getElementById('theme').addEventListener('click', function () { setTheme(effectiveTheme() === 'dark' ? 'light' : 'dark'); });
-  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { if (data) renderCharts(); });
+  var themeSelect = document.getElementById('theme');
+  themeSelect.value = THEMES.indexOf(document.documentElement.getAttribute('data-theme')) < 0 ? 'crunchco' : document.documentElement.getAttribute('data-theme');
+  themeSelect.addEventListener('change', function () { setTheme(themeSelect.value); });
   document.getElementById('refresh').addEventListener('click', load);
+  document.getElementById('print').addEventListener('click', function () { window.print(); });
+  document.getElementById('lot-form').addEventListener('submit', function (ev) { ev.preventDefault(); findLot(); });
+  document.getElementById('options-component').addEventListener('change', renderOptions);
+  document.getElementById('options-form').addEventListener('submit', function (ev) { ev.preventDefault(); });
+  watchSections();
   document.querySelectorAll('.table-toggle').forEach(function (b) {
     b.addEventListener('click', function () {
       var fig = b.closest('figure');

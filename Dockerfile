@@ -23,13 +23,16 @@ COPY --chown=irisowner:irisowner cloud/httpd-local.conf /usr/irissys/httpd/conf/
 
 USER irisowner
 
-# The sign-in boxes of the two pages suggest the demo account, and the link to the SCO Workbench
-# dashboard goes (a separate Node.js container, scripts/install-workbench.sh, not hosted here)
+# The sign-in boxes of the two pages suggest the demo account; the link to the SCO Workbench
+# dashboard goes (a separate Node.js container, scripts/install-workbench.sh, not hosted here); the
+# portal link opens the production monitor, the portal page the demo account can see
 RUN cd /opt/crunchco/web \
     && sed -i -e 's#The demo instance uses superuser / SYS\.#This online demo uses demo / demo (read only).#' \
               -e 's#required value="superuser"#required value="demo"#' index.html docs.html \
-    && sed -i '/id="workbench-link"/d' index.html \
-    && grep -q 'value="demo"' index.html && grep -q 'value="demo"' docs.html && ! grep -q 'workbench-link' index.html
+    && sed -i -e '/id="workbench-link"/d' \
+              -e 's#<a id="portal-link" href="[^"]*"\(.*\)>SCO portal</a>#<a id="portal-link" href="/csp/sc/EnsPortal.ProductionMonitor.zen?$NAMESPACE=SC"\1>Production monitor</a>#' index.html \
+    && grep -q 'value="demo"' index.html && grep -q 'value="demo"' docs.html && ! grep -q 'workbench-link' index.html \
+    && grep -q 'EnsPortal.ProductionMonitor.zen?$NAMESPACE=SC".*>Production monitor<' index.html
 
 # Same installer as scripts/install.sh (dataset download, models, cubes, KPIs, web applications,
 # production items), then the demo settings of cloud/CloudDemo.cls

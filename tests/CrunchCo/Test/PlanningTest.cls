@@ -102,4 +102,38 @@ Method TestOutlookWritesOffLotsThatGetTooOld()
     do $$$AssertEquals(tRow.peakBacklog, 20)
 }
 
+Method TestReliableSupplierInTimeIsRecommended()
+{
+    set tAsOf = ..AsOfH(), tNeed = tAsOf + 10
+    // $lb(name, delay, transit, lead, on-time rate)
+    set tSup("A") = $listbuild("Alpha", 1, 3, 20, 90), tSup("B") = $listbuild("Bravo", 2, 3, 5, 70), tSup("C") = $listbuild("Charlie", 0, 2, 3, 60)
+    set tCand("A") = 2, tCand("B") = 1.5, tCand("C") = ""
+    set tOptions = ##class(CrunchCo.Planning.Service).RankSuppliers(.tCand, 100, tAsOf, tNeed, .tSup)
+    do $$$AssertEquals(tOptions.%Size(), 3)
+    set tFirst = tOptions.%Get(0)
+    do $$$AssertEquals(tFirst.supplier, "Bravo", "the most reliable supplier that arrives in time")
+    do $$$AssertTrue(tFirst.recommended && tFirst.inTime)
+    do $$$AssertEquals(tFirst.orderBy, $zdate(tNeed - 5, 3), "order by: the need minus the lead time")
+    do $$$AssertEquals(tFirst.cost, 150, "average unit price x quantity")
+    do $$$AssertEquals(tOptions.%Get(1).supplier, "Charlie")
+    do $$$AssertEquals(tOptions.%Get(1).%GetTypeOf("cost"), "null", "no price known")
+    set tLast = tOptions.%Get(2)
+    do $$$AssertEquals(tLast.supplier, "Alpha", "the most reliable, but too slow: last")
+    do $$$AssertTrue('tLast.inTime && 'tLast.recommended)
+    do $$$AssertEquals(tLast.arrivesBy, $zdate(tAsOf + 20, 3))
+}
+
+Method TestNoSupplierInTimeRecommendsTheEarliestArrival()
+{
+    set tAsOf = ..AsOfH(), tNeed = tAsOf + 2
+    set tSup("A") = $listbuild("Alpha", 1, 3, 5, 90), tSup("B") = $listbuild("Bravo", 2, 3, 3.2, 50)
+    set tCand("A") = "", tCand("B") = ""
+    set tOptions = ##class(CrunchCo.Planning.Service).RankSuppliers(.tCand, 10, tAsOf, tNeed, .tSup)
+    set tFirst = tOptions.%Get(0)
+    do $$$AssertEquals(tFirst.supplier, "Bravo", "nobody in time: the earliest arrival (lead 3.2 days, rounded up to 4)")
+    do $$$AssertTrue(tFirst.urgent && 'tFirst.inTime)
+    do $$$AssertEquals(tFirst.orderBy, $zdate(tAsOf, 3), "order today")
+    do $$$AssertEquals(tFirst.arrivesBy, $zdate(tAsOf + 4, 3))
+}
+
 }

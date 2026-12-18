@@ -5,36 +5,77 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
   <title>Monday Morning - CrunchCo</title>
-  <link rel="stylesheet" href="assets/app.css?v=6">
+  <link rel="stylesheet" href="assets/app.css?v=12">
+  <!-- The theme before the first paint: the one picked in this browser, CrunchCo otherwise -->
+  <script>
+    (function () {
+      var t = 'crunchco';
+      try { t = localStorage.getItem('crunchco-theme') || t; } catch (e) { /* private mode */ }
+      if (['crunchco', 'light', 'dark', 'holiday'].indexOf(t) < 0) t = 'crunchco';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
 </head>
 <body>
   <div class="viz-root" id="app" aria-busy="true">
+    <div class="masthead">
     <header class="topbar">
-      <div>
-        <h1>Monday Morning</h1>
-        <p class="subtitle"><span id="location">CrunchCo Distribution Center</span> &middot; <span id="asof">loading data&hellip;</span></p>
+      <div class="brand">
+        <img class="brand-logo" src="assets/logo-96.png" width="48" height="48" alt="CrunchCo">
+        <div>
+          <h1>Monday Morning</h1>
+          <p class="subtitle"><span id="location">CrunchCo Distribution Center</span> &middot; <span id="asof">loading data&hellip;</span></p>
+        </div>
       </div>
       <nav class="toolbar" aria-label="Page tools">
         <a id="workbench-link" href="http://localhost:3000/workbench?view=dashboard" target="_blank" rel="noopener">Workbench dashboard</a>
-        <a href="/csp/sys/%25CSP.Portal.Home.zen?$NAMESPACE=SC" target="_blank" rel="noopener">SCO portal</a>
+        <a id="portal-link" href="/csp/sys/%25CSP.Portal.Home.zen?$NAMESPACE=SC" target="_blank" rel="noopener">SCO portal</a>
+        <a id="powerbi-link" href="https://github.com/vjavactr/crunchco-monday-morning#power-bi-report" target="_blank" rel="noopener" title="Power BI Desktop report over the CrunchCo SQL views: pages and how to open it">Power BI report</a>
         <a href="docs.html?app=/api/crunchco">API docs</a>
         <button type="button" id="refresh">Refresh</button>
-        <button type="button" id="theme" aria-label="Switch light or dark theme">Theme</button>
+        <label class="theme-pick">Theme
+          <select id="theme">
+            <option value="crunchco">CrunchCo</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+            <option value="holiday">Holiday</option>
+          </select>
+        </label>
         <button type="button" id="signout">Sign out</button>
       </nav>
     </header>
 
+    <!-- The morning in one look: the most urgent action, how many more, and the SCO Business KPIs -->
+    <section class="hero" id="overview" aria-labelledby="headline">
+      <p class="greeting">Good morning, Sam.</p>
+      <p class="headline" id="headline-line"><span id="headline-status"></span><span class="headline-text" id="headline" role="heading" aria-level="2">Reading the warehouse&hellip;</span></p>
+      <p class="hero-sub" id="hero-sub"></p>
+      <h2 class="visually-hidden" id="kpi-title">Key figures</h2>
+      <div class="tiles strip" id="tiles" aria-labelledby="kpi-title"></div>
+    </section>
+    </div>
+
+    <nav class="sections" id="sections" aria-label="Sections of the page">
+      <a href="#today" data-section="today">Today</a>
+      <a href="#humidity" data-section="humidity">Humidity</a>
+      <a href="#plan" data-section="plan">Packing plan</a>
+      <a href="#stock" data-section="stock">Stock</a>
+      <a href="#supply" data-section="supply">Suppliers</a>
+      <a href="#orders" data-section="orders">Store orders</a>
+      <a href="#issues" data-section="issues">SCO issues</a>
+    </nav>
+
     <main>
       <p class="error" id="error" hidden></p>
 
-      <section aria-labelledby="today-title">
-        <h2 id="today-title">Today</h2>
+      <section id="today" aria-labelledby="today-title">
+        <div class="section-head">
+          <h2 id="today-title">Today</h2>
+          <span class="progress" id="progress" aria-live="polite"></span>
+          <button type="button" class="tool" id="print">Print the list</button>
+        </div>
         <ol class="actions" id="actions"></ol>
-      </section>
-
-      <section aria-labelledby="kpi-title">
-        <h2 id="kpi-title">Key figures</h2>
-        <div class="tiles" id="tiles"></div>
+        <p class="list-foot">The Done boxes are kept in this browser only, for this as-of date.</p>
       </section>
 
       <section id="humidity" aria-labelledby="humidity-title">
@@ -50,7 +91,7 @@
             <div class="card-head"><span class="card-title">Zones</span><span class="card-note" id="zones-note"></span></div>
             <div class="list" id="zones"></div>
             <ul class="bullets spaced" id="humidity-actions"></ul>
-            <div class="card-head spaced"><span class="card-title">Humidity-sensitive lots exposed</span><span class="card-note" id="exposed-note"></span></div>
+            <div class="card-head spaced" id="exposed-head"><span class="card-title">Humidity-sensitive lots exposed</span><span class="card-note" id="exposed-note"></span></div>
             <div class="list" id="exposed-lots"></div>
           </div>
         </div>
@@ -66,26 +107,56 @@
             <p class="list-foot" id="plan-note"></p>
           </figure>
           <div class="card">
-            <div class="card-head"><span class="card-title">Reorders to place</span><span class="card-note" id="reorders-note"></span></div>
+            <div class="card-head" id="reorders-head"><span class="card-title">Reorders to place</span><span class="card-note" id="reorders-note"></span></div>
             <div class="list" id="reorders"></div>
-            <div class="card-head spaced"><span class="card-title">Orders that cannot be packed on their ship date</span><span class="card-note" id="risk-note"></span></div>
+            <div class="card-head spaced" id="risk-head"><span class="card-title">Orders that cannot be packed on their ship date</span><span class="card-note" id="risk-note"></span></div>
             <div class="list" id="orders-at-risk"></div>
           </div>
+        </div>
+        <div class="card wide" id="supplier-options">
+          <div class="card-head"><span class="card-title">Who to order from</span><span class="card-note">Every supplier that delivered the component, with its record: lead time from order to arrival, on-time rate</span></div>
+          <form class="lot-form" id="options-form">
+            <label>Component to reorder <select name="component" id="options-component"></select></label>
+          </form>
+          <div id="options-result" aria-live="polite"></div>
         </div>
       </section>
 
       <section id="stock" aria-labelledby="stock-title">
         <h2 id="stock-title">Stock</h2>
         <div class="grid">
-          <figure class="card" data-chart="expiring">
-            <figcaption><span class="card-title">Stock expiring within 3 weeks, by category</span><button type="button" class="table-toggle">Table</button></figcaption>
-            <div class="chart" role="img" aria-label="Share of stock expiring within 3 weeks by category"></div>
+          <figure class="card" data-chart="ladder">
+            <figcaption><span class="card-title">Stock by days left before expiry</span><button type="button" class="table-toggle">Table</button></figcaption>
+            <div class="chart" role="img" aria-label="Units in stock by days left before expiry: expired, too soon to ship, can ship"></div>
             <div class="table-view" hidden></div>
+            <p class="list-foot" id="ladder-note"></p>
           </figure>
           <div class="card" id="expired">
             <div class="card-head"><span class="card-title">Expired lots to remove</span><span class="card-note" id="expired-note"></span></div>
             <div class="list" id="expired-lots"></div>
           </div>
+        </div>
+        <div class="grid spaced">
+          <figure class="card" data-chart="expiring">
+            <figcaption><span class="card-title">Stock expiring within 3 weeks, by category</span><button type="button" class="table-toggle">Table</button></figcaption>
+            <div class="chart" role="img" aria-label="Share of stock expiring within 3 weeks by category"></div>
+            <div class="table-view" hidden></div>
+          </figure>
+          <div class="card" id="levels">
+            <div class="card-head" id="levels-head"><span class="card-title">Below their minimum stock</span><span class="card-note" id="below-note"></span></div>
+            <div class="list" id="below-min"></div>
+            <div class="card-head spaced"><span class="card-title">Over their maximum stock</span><span class="card-note" id="over-note"></span></div>
+            <div class="list" id="over-max"></div>
+          </div>
+        </div>
+        <div class="card wide" id="next-lot">
+          <div class="card-head"><span class="card-title">Next lot to pack</span><span class="card-note">Oldest good stock first: the same answer as <code>GET /api/crunchco/v1/lots/next-expiring</code></span></div>
+          <form class="lot-form" id="lot-form">
+            <label>Product <select name="item" id="lot-item" required></select></label>
+            <label>Shelf life it needs <span class="inline"><input name="minDays" type="number" min="0" max="365" step="1" value="21" required> days</span></label>
+            <button type="submit">Find the lot</button>
+          </form>
+          <div id="lot-result" aria-live="polite"></div>
         </div>
       </section>
 
@@ -118,6 +189,12 @@
           </div>
         </div>
       </section>
+
+      <section id="issues" aria-labelledby="issues-title">
+        <h2 id="issues-title">SCO issues</h2>
+        <p class="lede" id="issues-note">The issues SCO Issue Management holds for the CrunchCo KPIs, as SCO's data API returns them.</p>
+        <div class="grid" id="issue-groups"></div>
+      </section>
     </main>
 
     <footer>
@@ -128,6 +205,7 @@
     <!-- Inside .viz-root: the colors, the theme and the font are defined there -->
     <div class="signin" id="signin" hidden>
       <form class="signin-card" id="signin-form">
+        <img class="brand-logo" src="assets/logo-96.png" width="56" height="56" alt="CrunchCo">
         <h2 class="signin-title">Sign in to Supply Chain Orchestrator</h2>
         <p class="muted">Use your SCO user. The demo instance uses superuser / SYS.</p>
         <label>User <input name="user" autocomplete="username" required value="superuser"></label>
@@ -138,6 +216,6 @@
     </div>
   </div>
   <script src="assets/echarts.min.js?v=6.1.0" charset="utf-8"></script>
-  <script src="assets/app.js?v=7" charset="utf-8"></script>
+  <script src="assets/app.js?v=12" charset="utf-8"></script>
 </body>
 </html>

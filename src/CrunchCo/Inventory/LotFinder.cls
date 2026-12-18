@@ -171,10 +171,16 @@ ClassMethod PickNextLot(pLots As %DynamicArray, pAsOfH As %Integer, pMinDays As 
         if tStatus = "noStock" { set tNoStock = tNoStock + 1  continue }
         if tStatus = "expired" { set tExpired = tExpired + 1  continue }
         if tStatus = "tooSoonToShip" { set tTooSoon = tTooSoon + 1  continue }
-        set tExpH = tLot.expirationH
+        set tExpH = tLot.expirationH, tBestH = $select(tBest = "": "", 1: tBest.expirationH)
         if tBest = "" { set tBest = tLot  continue }
-        if tExpH = "" continue
-        if (tBest.expirationH = "") || (tExpH < tBest.expirationH) set tBest = tLot
+        // Same date (or both undated): the lot id decides, in the order of SortLots (subscript
+        // collation, hence ]] on the same "id " strings), so the next lot is the first of the list
+        set tFirstId = ((tBest.lotId_" ") ]] (tLot.lotId_" "))
+        if tExpH = "" {
+            set:((tBestH = "") && tFirstId) tBest = tLot
+            continue
+        }
+        if (tBestH = "") || (tExpH < tBestH) || ((tExpH = tBestH) && tFirstId) set tBest = tLot
     }
 
     set tResult = {

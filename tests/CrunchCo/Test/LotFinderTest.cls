@@ -25,6 +25,24 @@ Method TestPicksEarliestShippableLot()
     do $$$AssertEquals(tResult.lot.daysToExpiry, 31)
 }
 
+Method TestSameDateFollowsTheListOrder()
+{
+    // Two lots expire the same day: the lot id decides, whatever the order the lots come in,
+    // and the lot flagged next is the first shippable lot of the list
+    set tLots = [].%Push(..Lot("ff7cdb7c", "2027-01-10", 250)).%Push(..Lot("4a296906", "2027-01-10", 790)).%Push(..Lot("SOON", "2026-12-19"))
+    set tPick = ##class(CrunchCo.Inventory.LotFinder).PickNextLot(tLots, ..AsOfH(), 21)
+    do $$$AssertEquals(tPick.lot.lotId, "4a296906", "same date: lowest lot id first")
+    set tList = ##class(CrunchCo.Inventory.LotFinder).SortLots(tLots, ..AsOfH(), 21).lots
+    set (tFirstShippable, tNext) = "", tIter = tList.%GetIterator()
+    while tIter.%GetNext(, .tLot) {
+        set:((tFirstShippable = "") && (tLot.status = "shippable")) tFirstShippable = tLot.lotId
+        set:tLot.next tNext = tLot.lotId
+    }
+    do $$$AssertEquals(tNext, tFirstShippable, "the next lot is the first shippable lot of the list")
+    set tUndated = [].%Push(..Lot("U2", "")).%Push(..Lot("U1", ""))
+    do $$$AssertEquals(##class(CrunchCo.Inventory.LotFinder).PickNextLot(tUndated, ..AsOfH(), 21).lot.lotId, "U1", "undated lots: lowest lot id first")
+}
+
 Method TestSkipsExpiredAndTooSoon()
 {
     set tLots = [].%Push(..Lot("EXPIRED", "2026-11-30")).%Push(..Lot("ASOF", "2026-12-11")).%Push(..Lot("SOON", "2026-12-24")).%Push(..Lot("OK", "2027-01-11"))

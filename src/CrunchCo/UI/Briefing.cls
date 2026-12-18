@@ -58,6 +58,15 @@ ClassMethod Build(Output pResult As %DynamicObject) As %Status
         quit:$$$ISERR(tSC)
         do pResult.%Set("planning", tPlanning)
 
+        // Stock against the inventory thresholds, and stock by days left before expiry
+        set tSC = ##class(CrunchCo.Inventory.StockLevels).Build(tLocation, tAsOfH, ##class(CrunchCo.Util.Config).Get("MinShelfLifeDays", 21), .tLevels)
+        quit:$$$ISERR(tSC)
+        set tIter = tPlanning.reorders.%GetIterator()
+        while tIter.%GetNext(, .tR) { set tReorder(tR.component) = "" }
+        set tIter = tLevels.belowMinimum.%GetIterator()
+        while tIter.%GetNext(, .tRow) { do tRow.%Set("reorderPlanned", $data(tReorder(tRow.component)) > 0, "boolean") }
+        do pResult.%Set("stockLevels", tLevels)
+
         do pResult.%Set("issues", ..OpenIssues())
         do pResult.%Set("actions", ..Actions(pResult))
     } catch ex {
@@ -115,7 +124,7 @@ ClassMethod Actions(pData As %DynamicObject) As %DynamicArray
         do tActions.%Push({
             "severity": ($select(tS.urgent: "critical", 1: "serious")),
             "title": ("Order "_$fnumber(tS.quantity, ",")_" "_tFirst.product_" from "_tS.supplier_" by "_..DayName(tS.orderBy)),
-            "detail": ("On the demand plan it runs out from the week of "_..DayName(tFirst.firstShortWeek)_"; the supplier needs about "_$fnumber(tS.leadTimeDays, "", 0)_" days."_$select(tOthers = "": "", 1: " Also running short by the end of January: "_tOthers_".")),
+            "detail": ("On the demand plan it runs out from the week of "_..DayName(tFirst.firstShortWeek)_"; the supplier needs about "_$fnumber(tS.leadTimeDays, "", 0)_" days."_..OptionsNote(tFirst)_$select(tOthers = "": "", 1: " Also running short by the end of January: "_tOthers_".")),
             "section": "plan"
         })
     }
@@ -126,6 +135,26 @@ ClassMethod Actions(pData As %DynamicObject) As %DynamicArray
             "title": (tPlan.summary.atRisk_" store orders cannot be packed on their ship date"),
             "detail": ("Short: "_tB.product_" for "_tB.ordersBlocked_" orders"_$select(tPlan.blockingComponents.%Size() > 1: " (and "_(tPlan.blockingComponents.%Size() - 1)_" more components)", 1: "")_". "_$select(tPlan.summary.noSupply > 0: tPlan.summary.noSupply_" have no supply planned yet, the others", 1: "All of them")_" can be packed by "_..DayName(tPlan.summary.lastPackDate)_" with the supply on its way."),
             "section": "plan"
+        })
+    }
+    set tLevels = pData.stockLevels
+    if $isobject(tLevels) && (tLevels.belowMinimum.%Size() > 0) {
+        set (tOpen, tList) = "", tN = tLevels.belowMinimum.%Size()
+        set tIter = tLevels.belowMinimum.%GetIterator()
+        while tIter.%GetNext(.tKey, .tRow) {
+            set:('tRow.covered && 'tRow.reorderPlanned) tOpen = tOpen + 1
+            continue:tKey>3
+            set tList = tList_$select(tList = "": "", 1: "; ")_tRow.product_" "_$fnumber(tRow.shippable, ",")_" of "_$fnumber(tRow.minimum, ",")
+        }
+        if tN > 4 set tList = tList_" and "_(tN - 4)_" more"
+        set tFirstArrival = ""
+        set tIter = tLevels.belowMinimum.%GetIterator()
+        while tIter.%GetNext(, .tRow) { set:((tRow.nextArrival '= "") && ((tFirstArrival = "") || (tRow.nextArrival ']] tFirstArrival))) tFirstArrival = tRow.nextArrival }
+        do tActions.%Push({
+            "severity": ($select(+tOpen: "serious", 1: "warning")),
+            "title": ($select(+tOpen: "Restock "_tOpen_" of "_tN_" components below their minimum stock", 1: tN_" components are below their minimum stock, covered by the supply on its way")),
+            "detail": ("Shippable stock ("_tLevels.minShelfLifeDays_" days of shelf life or more) against the minimum of the inventory thresholds: "_tList_"."_$select(+tOpen: " Nothing on the way covers "_$select(tOpen = 1: "one of them", 1: tOpen_" of them")_".", tFirstArrival '= "": " First arrivals "_..DayName(tFirstArrival)_".", 1: "")),
+            "section": "levels"
         })
     }
     set tLate = pData.lateSupply
@@ -159,11 +188,24 @@ ClassMethod Actions(pData As %DynamicObject) As %DynamicArray
         do tActions.%Push({
             "severity": "warning",
             "title": ("Pack the oldest good stock first: "_$fnumber(tExpiring.value, "", 0)_"% expires within 3 weeks"),
-            "detail": ($fnumber(tExpiring.raw, ",")_" units can no longer be shipped after "_$zdate(##class(CrunchCo.Util.Config).AsOfH() + 21, 3)_". Use the next-lot API at the packing stations."),
+            "detail": ($fnumber(tExpiring.raw, ",")_" units can no longer be shipped after "_$zdate(##class(CrunchCo.Util.Config).AsOfH() + 21, 3)_"."_..OverstockNote(pData.stockLevels)_" Find the next lot to pack below, or with the next-lot API at the packing stations."),
             "section": "stock"
         })
     }
-    quit tActions
+    // Most urgent first; within a severity, the order above
+    set tSorted = [], tIter = tActions.%GetIterator()
+    while tIter.%GetNext(.tKey, .tA) { set tBy($case(tA.severity, "critical": 1, "serious": 2, : 3), tKey) = tA }
+    set (r, tKey) = ""
+    for {
+        set r = $order(tBy(r))
+        quit:r=""
+        for {
+            set tKey = $order(tBy(r, tKey), 1, tA)
+            quit:tKey=""
+            do tSorted.%Push(tA)
+        }
+    }
+    quit tSorted
 }
 
 /// The packing plan (last planning run): { summary, orders (at risk, first LISTSIZE), blockingComponents,
@@ -194,7 +236,9 @@ ClassMethod Planning(Output pResult As %DynamicObject) As %Status
         for {
             set tPart = $order(tSort(tKey, tPart), 1, tRow)
             quit:tPart=""
-            do tReorders.%Push({ "component": (tRow.component), "product": (tRow.product), "firstShortWeek": (tRow.firstShortWeek), "peakBacklog": (tRow.peakBacklog), "suggestedOrder": (tRow.suggestedOrder) })
+            set tReorderRow = { "component": (tRow.component), "product": (tRow.product), "firstShortWeek": (tRow.firstShortWeek), "peakBacklog": (tRow.peakBacklog), "suggestedOrder": (tRow.suggestedOrder) }
+            do:$isobject(tRow.supplierOptions) tReorderRow.%Set("supplierOptions", tRow.supplierOptions)
+            do tReorders.%Push(tReorderRow)
             set tPoints = [], tW = tRow.weeks.%GetIterator()
             while tW.%GetNext(, .tWeek) { do tPoints.%Push({ "weekStart": (tWeek.weekStart), "projected": (tWeek.stockEnd - tWeek.backlog), "demand": (tWeek.demand), "arrivals": (tWeek.arrivals) }) }
             do tProjection.%Push({ "component": (tRow.component), "product": (tRow.product), "weeks": (tPoints) })
@@ -209,6 +253,25 @@ ClassMethod Planning(Output pResult As %DynamicObject) As %Status
         "reorders": (tReorders), "projection": (tProjection), "suppliers": (tLast.suppliers)
     }
     quit $$$OK
+}
+
+/// " Recommended among 6 suppliers that delivered it: the most reliable that arrives in time (on time 80.8%)."
+ClassMethod OptionsNote(pReorder As %DynamicObject) As %String
+{
+    set tOptions = pReorder.supplierOptions
+    quit:'$isobject(tOptions) ""
+    quit:tOptions.%Size()<2 ""
+    set tBest = tOptions.%Get(0)
+    quit " Recommended among "_tOptions.%Size()_" suppliers that delivered it: "_$select(tBest.inTime: "the most reliable that arrives in time", 1: "none arrives in time, it is the first to arrive")_$select(tBest.onTimeRate = "": ".", 1: " (on time "_tBest.onTimeRate_"%).")
+}
+
+/// " Over their maximum stock: Butter Sugar Cookies (12 ct) 28,294 for 9,290, of which 18,894 expire within 21 days."
+ClassMethod OverstockNote(pLevels As %DynamicObject) As %String
+{
+    quit:'$isobject(pLevels) ""
+    quit:pLevels.overMaximum.%Size()=0 ""
+    set tTop = pLevels.overMaximum.%Get(0), tN = pLevels.overMaximum.%Size()
+    quit " Over "_$select(tN = 1: "its", 1: "their")_" maximum stock: "_tTop.product_" "_$fnumber(tTop.stock, ",")_" for "_$fnumber(tTop.maximum, ",")_", of which "_$fnumber(tTop.expiringSoon, ",")_" expire within "_pLevels.minShelfLifeDays_" days"_$select(tN > 1: ", and "_(tN - 1)_" more components", 1: "")_"."
 }
 
 /// "2026-12-13" -> "Sun Dec 13"

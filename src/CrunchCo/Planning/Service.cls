@@ -301,32 +301,99 @@ ClassMethod NextSupply(pPart As %String, ByRef pInbound) As %List
     quit tBest
 }
 
-/// For a component that runs short: how much to order, from which supplier, by when.
-/// Supplier: among those that delivered the component, the best on-time rate; order by = first short
-/// week minus the supplier's average lead time.
+/// For a component that runs short: how much to order, from which supplier, by when, and the
+/// options (pRow.supplierOptions, see RankSuppliers): every supplier that delivered the component,
+/// the recommended one first. The suggested order is the recommended option.
 ClassMethod SuggestOrder(pRow As %DynamicObject, pAsOfH As %Integer, ByRef pSuppliers)
 {
     do pRow.%Set("product", ##class(CrunchCo.BI.CubeUtil).ProductName(pRow.component))
     quit:pRow.peakBacklog<=0
-    set tBest = "", tBestRate = -1
-    set tResult = ##class(%SQL.Statement).%ExecDirect(, "SELECT DISTINCT po.supplierId FROM SC_Data.PurchaseOrderLine pol JOIN SC_Data.PurchaseOrder po ON po.uid = pol.purchaseOrderId WHERE pol.productId = ?", pRow.component)
+    // Suppliers that delivered the component, with their average unit price on those orders
+    kill tCandidates
+    set tResult = ##class(%SQL.Statement).%ExecDirect(, "SELECT po.supplierId, SUM(pol.value) AS amount, SUM(pol.quantity) AS units FROM SC_Data.PurchaseOrderLine pol JOIN SC_Data.PurchaseOrder po ON po.uid = pol.purchaseOrderId WHERE pol.productId = ? GROUP BY po.supplierId", pRow.component)
     while tResult.%Next() {
-        set tId = tResult.%Get("supplierId"), tRate = +$listget($get(pSuppliers(tId)), 5)
-        set:tRate>tBestRate tBest = tId, tBestRate = tRate
+        set tUnits = +tResult.%Get("units"), tAmount = tResult.%Get("amount")
+        set tCandidates(tResult.%Get("supplierId")) = $select((tUnits > 0) && (tAmount '= ""): tAmount / tUnits, 1: "")
     }
-    set tStats = $get(pSuppliers(tBest))
     set tNeedH = $zdateh(pRow.firstShortWeek, 3)
-    set tByH = tNeedH - ..Ceiling($listget(tStats, 4, 7))
+    set tOptions = ..RankSuppliers(.tCandidates, pRow.peakBacklog, pAsOfH, tNeedH, .pSuppliers)
+    if tOptions.%Size() = 0 {
+        // No purchase history for the component: a week of lead time, no supplier named
+        set tByH = tNeedH - 7
+        set tBest = { "supplierId": "", "supplier": "", "leadTimeDays": 7, "orderBy": ($zdate($select(tByH < pAsOfH: pAsOfH, 1: tByH), 3)) }
+        do tBest.%Set("urgent", (tByH <= pAsOfH), "boolean")
+    } else {
+        set tBest = tOptions.%Get(0)
+    }
     set tSuggest = {
         "quantity": (pRow.peakBacklog),
-        "supplierId": (tBest),
-        "supplier": ($listget(tStats, 1, tBest)),
-        "leadTimeDays": (+$listget(tStats, 4, 7)),
-        "orderBy": ($zdate($select(tByH < pAsOfH: pAsOfH, 1: tByH), 3)),
-        "urgent": (tByH <= pAsOfH)
+        "supplierId": (tBest.supplierId),
+        "supplier": (tBest.supplier),
+        "leadTimeDays": (tBest.leadTimeDays),
+        "orderBy": (tBest.orderBy)
     }
-    do tSuggest.%Set("urgent", (tByH <= pAsOfH), "boolean")
+    do tSuggest.%Set("urgent", tBest.urgent, "boolean")
     do pRow.%Set("suggestedOrder", tSuggest)
+    do pRow.%Set("supplierOptions", tOptions)
+}
+
+/// Pure (no database access, unit tested). The suppliers of a component that runs short, ranked.
+/// <var>pCandidates</var>(supplierId) = average unit price paid ("" when unknown);
+/// <var>pSuppliers</var>(supplierId) = $lb(name, delayDays, transitDays, leadDays, onTimeRate) (SupplierStats).
+/// An order placed by the as-of date arrives after the supplier's average lead time (order placed to
+/// arrival, so its usual delays included). The options that arrive by <var>pNeedH</var> (the first
+/// short week) come first, most reliable first (on-time rate, then lead time); then the others,
+/// earliest arrival first. The first option is the recommended one.
+/// Each option: { supplierId, supplier, onTimeRate, averageDelayDays, leadTimeDays, orderBy, arrivesBy,
+/// inTime, urgent, unitPrice, cost, recommended }.
+ClassMethod RankSuppliers(ByRef pCandidates, pQuantity As %Numeric, pAsOfH As %Integer, pNeedH As %Integer, ByRef pSuppliers) As %DynamicArray
+{
+    set tId = ""
+    for {
+        set tId = $order(pCandidates(tId), 1, tPrice)
+        quit:tId=""
+        set tStats = $get(pSuppliers(tId))
+        set tLead = ..Ceiling($listget(tStats, 4, 7)), tRate = $listget(tStats, 5)
+        set tByH = pNeedH - tLead, tInTime = (tByH >= pAsOfH)
+        set tRateKey = $select(tRate = "": 1, 1: -tRate)
+        set tSort('tInTime, $select(tInTime: tRateKey, 1: tLead), $select(tInTime: tLead, 1: tRateKey), tId) = $listbuild(tStats, tLead, tRate, tByH, tInTime, tPrice)
+    }
+    set tOut = [], (k1, k2, k3, tId) = ""
+    for {
+        set k1 = $order(tSort(k1))
+        quit:k1=""
+        for {
+            set k2 = $order(tSort(k1, k2))
+            quit:k2=""
+            for {
+                set k3 = $order(tSort(k1, k2, k3))
+                quit:k3=""
+                for {
+                    set tId = $order(tSort(k1, k2, k3, tId), 1, tV)
+                    quit:tId=""
+                    set tStats = $listget(tV, 1), tByH = $listget(tV, 4), tPrice = $listget(tV, 6)
+                    set tOption = {
+                        "supplierId": (tId),
+                        "supplier": ($listget(tStats, 1, tId)),
+                        "onTimeRate": ($listget(tV, 3)),
+                        "averageDelayDays": (+$listget(tStats, 2)),
+                        "leadTimeDays": (+$listget(tStats, 4, 7)),
+                        "orderBy": ($zdate($select(tByH < pAsOfH: pAsOfH, 1: tByH), 3)),
+                        "arrivesBy": ($zdate(pAsOfH + $listget(tV, 2), 3)),
+                        "unitPrice": ($select(tPrice = "": "", 1: $normalize(tPrice, 2))),
+                        "cost": ($select(tPrice = "": "", 1: $normalize(tPrice * pQuantity, 0)))
+                    }
+                    do tOption.%Set("inTime", $listget(tV, 5), "boolean")
+                    do tOption.%Set("urgent", (tByH <= pAsOfH), "boolean")
+                    do tOption.%Set("recommended", (tOut.%Size() = 0), "boolean")
+                    do:$listget(tV, 3)="" tOption.%Set("onTimeRate", "", "null")
+                    do:tPrice="" tOption.%Set("unitPrice", "", "null"), tOption.%Set("cost", "", "null")
+                    do tOut.%Push(tOption)
+                }
+            }
+        }
+    }
+    quit tOut
 }
 
 ClassMethod SuppliersJSON(ByRef pSuppliers) As %DynamicArray
